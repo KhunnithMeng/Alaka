@@ -16,18 +16,20 @@ const TransactionsView = () => import('@/views/TransactionsView.vue')
 
 export const routes: RouteRecordRaw[] = [
   {
-    path: '/',
+    // Not '/', which would match this layout without a form inside it.
+    path: '/auth',
+    redirect: { name: 'login' },
     component: AuthLayout,
     meta: { title: 'Alaka', access: 'guest' },
     children: [
       {
-        path: 'login',
+        path: '/login',
         name: 'login',
         component: () => import('@/views/auth/SignInView.vue'),
         meta: { title: 'Sign in' },
       },
       {
-        path: 'signup',
+        path: '/signup',
         name: 'signup',
         component: () => import('@/views/auth/SignUpView.vue'),
         meta: { title: 'Create account' },
