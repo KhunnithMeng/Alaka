@@ -21,6 +21,11 @@ export interface FinanceService {
   /** Names are unique within a kind, ignoring case. */
   createCategory(input: CategoryInput): Promise<Category>
   updateCategory(id: string, input: CategoryInput): Promise<Category>
+  /**
+   * Moves the category's records to another category of the same kind, then deletes it.
+   * Fails without a target when records exist, and for the last category of a kind.
+   */
+  deleteCategory(id: string, moveRecordsToId?: string): Promise<void>
   listTransactions(): Promise<Transaction[]>
   createTransaction(input: TransactionInput): Promise<Transaction>
   updateTransaction(id: string, input: TransactionInput): Promise<Transaction>

@@ -74,3 +74,44 @@ test('pages the cards once there are more than eight', async ({ page }) => {
   await page.getByRole('button', { name: 'Previous page' }).click()
   await expect(page.getByText('Showing 1 to 8 of 9 categories')).toBeVisible()
 })
+
+test('moves records to another category before deleting', async ({ page }) => {
+  await signIn(page, '/categories')
+  const drawer = page.getByRole('dialog', { name: 'Delete Housing?' })
+  const list = page.getByRole('list', { name: 'Categories' })
+  const card = (name: string) => list.getByRole('listitem').filter({ hasText: name })
+
+  await page.getByRole('button', { name: 'Delete Housing' }).click()
+  await expect(drawer.getByText('6 records use this category.')).toBeVisible()
+  await drawer.getByRole('button', { name: 'Cancel' }).click()
+  await expect(card('Housing')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Delete Housing' }).click()
+  await drawer.getByRole('button', { name: 'Delete category' }).click()
+  await expect(drawer.getByText('Choose where to move the records.')).toBeVisible()
+  await drawer.getByLabel('Move records to').selectOption('Utilities')
+  await drawer.getByRole('button', { name: 'Delete category' }).click()
+  await expect(page.getByText('Category deleted')).toBeVisible()
+  await expect(card('Housing')).toBeHidden()
+  await expect(card('Utilities')).toContainText('7 records')
+  await expect(card('Utilities')).toContainText('$2,765.20')
+  await expect(list).toBeFocused()
+  await expect(page.getByText('$7,166.65')).toBeVisible()
+})
+
+test('does not delete the last category of a type', async ({ page }) => {
+  await signIn(page, '/categories?type=income')
+  for (const name of ['Freelance', 'Investment', 'Gift']) {
+    await page.getByRole('button', { name: `Delete ${name}` }).click()
+    const drawer = page.getByRole('dialog', { name: `Delete ${name}?` })
+    await drawer.getByLabel('Move records to').selectOption('Salary')
+    await drawer.getByRole('button', { name: 'Delete category' }).click()
+    await expect(page.getByText('Category deleted')).toBeVisible()
+    await expect(page.getByText('Category deleted')).toBeHidden()
+  }
+  await page.getByRole('button', { name: 'Delete Salary' }).click()
+  const blocked = page.getByRole('dialog', { name: 'Cannot delete' })
+  await expect(blocked.getByText('Keep at least one category.')).toBeVisible()
+  await blocked.getByRole('button', { name: 'OK' }).click()
+  await expect(blocked).toBeHidden()
+})

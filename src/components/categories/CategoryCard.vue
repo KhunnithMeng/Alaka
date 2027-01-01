@@ -11,7 +11,7 @@ defineProps<{
   /** For example "58% of all expenses" */
   shareText: string
 }>()
-defineEmits<{ edit: [] }>()
+defineEmits<{ edit: []; delete: [] }>()
 </script>
 
 <template>
@@ -27,12 +27,10 @@ defineEmits<{ edit: [] }>()
           {{ recordCount }} {{ recordCount === 1 ? 'record' : 'records' }}
         </p>
       </div>
-      <IconButton
-        class="text-muted"
-        icon="edit"
-        :label="`Edit ${category.name}`"
-        @click="$emit('edit')"
-      />
+      <div class="flex shrink-0 text-muted">
+        <IconButton icon="edit" :label="`Edit ${category.name}`" @click="$emit('edit')" />
+        <IconButton icon="trash" :label="`Delete ${category.name}`" @click="$emit('delete')" />
+      </div>
     </div>
     <div>
       <p class="text-2xl font-bold wrap-anywhere">{{ formatMoney(totalCents) }}</p>

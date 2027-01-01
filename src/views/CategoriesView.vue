@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import FinanceDataGate from '@/components/FinanceDataGate.vue'
 import CategoryCard from '@/components/categories/CategoryCard.vue'
+import CategoryDeleteDrawer from '@/components/categories/CategoryDeleteDrawer.vue'
 import CategoryDrawer from '@/components/categories/CategoryDrawer.vue'
 import CategoryKindTabs from '@/components/categories/CategoryKindTabs.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
@@ -19,7 +20,7 @@ const route = useRoute()
 const router = useRouter()
 const finance = useFinanceStore()
 
-// The tab and the side panel live in the URL (?type=income, ?add, ?edit=<id>),
+// The tab and the side panel live in the URL (?type=income, ?add, ?edit=<id>, ?delete=<id>),
 // so they survive a reload and can be linked to.
 const kind = computed<Kind>({
   get: () => (route.query.type === 'income' ? 'income' : 'expense'),
@@ -29,7 +30,7 @@ const kind = computed<Kind>({
   },
 })
 
-function setQuery(panel: { add?: null; edit?: string }, type = kind.value) {
+function setQuery(panel: { add?: null; edit?: string; delete?: string }, type = kind.value) {
   router.replace({ query: { ...(type === 'income' && { type }), ...panel } })
 }
 
@@ -40,6 +41,21 @@ const isDrawerOpen = computed({
     if (!open) setQuery({})
   },
 })
+
+const deleting = computed(() => categories.value.find((item) => item.id === route.query.delete))
+const isDeleteOpen = computed({
+  get: () => finance.status === 'ready' && deleting.value !== undefined,
+  set: (open) => {
+    if (!open) setQuery({})
+  },
+})
+
+// The button that had focus is gone with its card.
+const list = useTemplateRef('list')
+async function focusList() {
+  await nextTick()
+  list.value?.focus()
+}
 
 const categories = computed(() => finance.categoriesByKind[kind.value])
 const { page, pageCount, pageRows, range } = usePagination(categories, 8)
@@ -79,7 +95,12 @@ const cards = computed(() => {
   <FinanceDataGate icon="tag">
     <CategoryKindTabs v-model="kind" :counts="counts" />
 
-    <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+    <ul
+      ref="list"
+      tabindex="-1"
+      aria-label="Categories"
+      class="outline-none grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4"
+    >
       <li v-for="card in cards" :key="card.category.id" class="grid">
         <CategoryCard
           :category="card.category"
@@ -87,6 +108,7 @@ const cards = computed(() => {
           :total-cents="card.totalCents"
           :share-text="card.shareText"
           @edit="setQuery({ edit: card.category.id })"
+          @delete="setQuery({ delete: card.category.id })"
         />
       </li>
     </ul>
@@ -113,4 +135,5 @@ const cards = computed(() => {
     :category="editing"
     @added="page = pageCount"
   />
+  <CategoryDeleteDrawer v-model:open="isDeleteOpen" :category="deleting" @deleted="focusList" />
 </template>
