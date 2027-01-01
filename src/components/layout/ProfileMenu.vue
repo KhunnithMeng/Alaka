@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import UserAvatar from '@/components/ui/UserAvatar.vue'
 import { useDismissable } from '@/composables/useDismissable'
+import { useExport } from '@/composables/useExport'
 import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 
@@ -11,6 +12,7 @@ const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 const { showToast } = useToast()
+const { openExport } = useExport()
 
 const root = useTemplateRef('root')
 const trigger = useTemplateRef('trigger')
@@ -24,10 +26,17 @@ watch(
 
 const itemClass = 'rounded-lg px-2.5 py-2 text-left font-medium hover:bg-canvas'
 
-// Placeholder until export and support are built.
-function notAvailable(feature: string) {
+function exportRecords() {
   isOpen.value = false
-  showToast(`${feature} is coming soon`)
+  // The menu item is hidden now, so focus returns to this button when the window closes
+  trigger.value?.focus()
+  openExport()
+}
+
+// Placeholder until support is built.
+function openHelp() {
+  isOpen.value = false
+  showToast('Help and support is coming soon')
 }
 
 async function signOut() {
@@ -65,12 +74,8 @@ async function signOut() {
       </div>
       <RouterLink :to="{ name: 'profile' }" :class="itemClass">My profile</RouterLink>
       <RouterLink :to="{ name: 'settings' }" :class="itemClass">Settings</RouterLink>
-      <button type="button" :class="itemClass" @click="notAvailable('Export')">
-        Export data (CSV)
-      </button>
-      <button type="button" :class="itemClass" @click="notAvailable('Help and support')">
-        Help and support
-      </button>
+      <button type="button" :class="itemClass" @click="exportRecords">Export data (CSV)</button>
+      <button type="button" :class="itemClass" @click="openHelp">Help and support</button>
       <div class="mt-1 grid border-t border-line pt-1">
         <button type="button" :class="itemClass" class="text-expense" @click="signOut">
           Sign out
