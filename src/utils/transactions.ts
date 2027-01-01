@@ -89,3 +89,15 @@ export function topCategory(items: readonly Transaction[]) {
   }
   return top
 }
+
+/** Every category that has records, highest total first, with its share of the total from 0 to 1. */
+export function rankCategories(items: readonly Transaction[]) {
+  const sum = sumCents(items)
+  return [...summarizeByCategory(items)]
+    .map(([categoryId, { totalCents }]) => ({
+      categoryId,
+      totalCents,
+      share: sum === 0 ? 0 : totalCents / sum,
+    }))
+    .sort((a, b) => b.totalCents - a.totalCents)
+}

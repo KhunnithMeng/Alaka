@@ -2,7 +2,9 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import FinanceDataGate from '@/components/FinanceDataGate.vue'
+import CashFlowPanel from '@/components/dashboard/CashFlowPanel.vue'
 import MonthSummary from '@/components/dashboard/MonthSummary.vue'
+import SpendingPanel from '@/components/dashboard/SpendingPanel.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import MonthPicker from '@/components/ui/MonthPicker.vue'
@@ -61,11 +63,25 @@ const month = computed({
   </PageHeader>
 
   <FinanceDataGate icon="home">
-    <MonthSummary
-      :month="month"
-      :income="finance.transactionsByKind.income"
-      :expenses="finance.transactionsByKind.expense"
-    />
+    <div class="grid gap-6">
+      <MonthSummary
+        :month="month"
+        :income="finance.transactionsByKind.income"
+        :expenses="finance.transactionsByKind.expense"
+      />
+      <div class="grid gap-4 xl:grid-cols-2">
+        <CashFlowPanel
+          :month="month"
+          :income="finance.transactionsByKind.income"
+          :expenses="finance.transactionsByKind.expense"
+        />
+        <SpendingPanel
+          :month="month"
+          :expenses="finance.transactionsByKind.expense"
+          :categories-by-id="finance.categoriesById"
+        />
+      </div>
+    </div>
 
     <template #skeleton>
       <div class="h-30 rounded-card bg-surface" />
