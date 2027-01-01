@@ -30,7 +30,7 @@ const result = computed(() => {
   <td class="text-expense @max-[620px]:hidden">{{ formatMoney(totals.expenseCents) }}</td>
   <td :class="result.color">
     <span
-      class="inline-block rounded-full py-1"
+      class="inline-block rounded-full py-1 whitespace-nowrap"
       :class="
         result.color &&
         'bg-[color-mix(in_srgb,currentColor_14%,var(--surface))] px-3 @max-[620px]:px-2'

@@ -6,13 +6,16 @@ import DatePicker from '@/components/ui/DatePicker.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
 import SelectField from '@/components/ui/SelectField.vue'
 import TextField from '@/components/ui/TextField.vue'
+import { useSettings } from '@/composables/useSettings'
 import { useToday } from '@/composables/useToday'
+import { currencies } from '@/config/currencies'
 import type { Category } from '@/types'
 import { emptyFilters, type TransactionFilters } from '@/utils/transactions'
 
 const { categories } = defineProps<{ categories: readonly Category[] }>()
 const filters = defineModel<TransactionFilters>({ required: true })
 
+const settings = useSettings()
 const today = useToday()
 const showMore = ref(false)
 
@@ -94,7 +97,7 @@ function update(change: Partial<TransactionFilters>) {
       <TextField
         label="Amount (exact)"
         inputmode="decimal"
-        placeholder="0.00"
+        :placeholder="currencies[settings.currency].placeholder"
         :model-value="filters.amount"
         @update:model-value="update({ amount: $event })"
       />

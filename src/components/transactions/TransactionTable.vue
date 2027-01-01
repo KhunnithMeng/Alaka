@@ -54,7 +54,7 @@ const describe = (row: Transaction) =>
   <DataTable v-model:sort="sort" :columns="columns" :rows="pageRows" :empty-text="emptyText">
     <template #cell-date="{ row }">
       <span class="whitespace-nowrap">{{ formatDate(row.date) }}</span>
-      <small class="block text-xs text-muted">{{ formatWeekday(row.date) }}</small>
+      <small class="block text-xs text-muted in-data-compact:hidden">{{ formatWeekday(row.date) }}</small>
     </template>
     <template #cell-remark="{ row }">
       <strong class="line-clamp-2 max-w-80 min-w-32 wrap-anywhere" :title="row.remark">{{

@@ -1,6 +1,6 @@
 import type { Transaction } from '@/types'
 import { countCalendarUnits, type DateUnit } from './date'
-import { formatMoney, parseMoney } from './money'
+import { centsToInput, formatMoney, parseMoney } from './money'
 
 export type Period = 'all' | DateUnit
 
@@ -43,7 +43,9 @@ export function filterTransactions(items: readonly Transaction[], filters: Trans
       (!filters.to || item.date <= filters.to) &&
       (!filters.categoryId || item.categoryId === filters.categoryId) &&
       (!remark || item.remark.toLowerCase().includes(remark)) &&
-      (!hasAmount || item.amountCents === amountCents),
+      (!hasAmount ||
+        // Compared as shown, since several amounts in cents can show as the same riel
+        (amountCents !== null && centsToInput(item.amountCents) === centsToInput(amountCents))),
   )
 }
 

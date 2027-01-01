@@ -50,6 +50,11 @@
   }
 }
 
+/* The Compact tables setting. Outside a layer, so it wins over the padding utilities. */
+:root[data-compact] :is(th, td) {
+  padding-block: 7px;
+}
+
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);

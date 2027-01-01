@@ -71,7 +71,7 @@ export const mockAuthService: AuthService = {
     await delay()
     if (findUser(email)) throw new ServiceError('An account with this email already exists.')
     const user: User = {
-      id: `user-${Date.now()}`,
+      id: `user-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       name: name.trim(),
       email: normalizeEmail(email),
     }
