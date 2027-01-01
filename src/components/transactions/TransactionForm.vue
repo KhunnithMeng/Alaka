@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import BaseButton from '@/components/ui/BaseButton.vue'
 import DatePicker from '@/components/ui/DatePicker.vue'
+import FormActions from '@/components/ui/FormActions.vue'
 import FormAlert from '@/components/ui/FormAlert.vue'
 import MoneyField from '@/components/ui/MoneyField.vue'
 import SelectField from '@/components/ui/SelectField.vue'
@@ -82,11 +82,6 @@ const { values, errors, submit, isSubmitting, submitError } = useForm({
       maxlength="200"
       placeholder="Add a note (optional)"
     />
-    <div class="mt-auto grid grid-cols-2 gap-2 border-t border-line pt-4">
-      <BaseButton :disabled="isSubmitting" @click="$emit('cancel')">Cancel</BaseButton>
-      <BaseButton type="submit" variant="primary" :loading="isSubmitting">
-        {{ submitLabel }}
-      </BaseButton>
-    </div>
+    <FormActions :submit-label="submitLabel" :loading="isSubmitting" @cancel="$emit('cancel')" />
   </form>
 </template>

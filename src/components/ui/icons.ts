@@ -12,6 +12,17 @@ const categoryIcons = {
   freelance: 'M5 6h14v10H5zM3 19h18',
   investment: 'M4 17l6-6 4 4 6-8M15 7h5v5',
   gift: 'M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9C7 9 7 3 12 9c5-6 5 0 0 0',
+  travel: 'M3 13l18-8-6 16-3-7z',
+  education: 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5',
+  coffee: 'M5 9h11v6a5 5 0 01-11 0zM16 10h2a3 3 0 010 6h-2M8 3v3M12 3v3',
+  phone: 'M7 3h10v18H7zM11 18h2',
+  music: 'M9 18V5l10-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM19 16a3 3 0 11-6 0 3 3 0 016 0z',
+  fitness: 'M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12',
+  pet: 'M8 19c0-3 2-6 4-6s4 3 4 6zM5 10h.01M9 6h.01M15 6h.01M19 10h.01',
+  savings: 'M5 8h14v11H5zM9 4h6v4M12 11v5',
+  movie: 'M4 5h16v14H4zM10 9l5 3-5 3z',
+  repair: 'M14 6a4 4 0 005 5l-9 9a2 2 0 01-3-3l9-9',
+  family: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-7 12-7 12 0M16 6a3 3 0 010 5M18 14c2 1 3 3 3 6',
 } as const
 
 export const icons = {
@@ -39,6 +50,9 @@ export const icons = {
 } as const
 
 export type IconName = keyof typeof icons
+
+/** Every choice in the category icon picker, starting with the default. */
+export const categoryIconNames = ['tag', ...Object.keys(categoryIcons)]
 
 /** Falls back to a tag, since category icons come from stored data. */
 export const categoryIcon = (name: string): IconName =>
