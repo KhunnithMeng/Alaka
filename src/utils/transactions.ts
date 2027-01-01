@@ -65,14 +65,22 @@ export function averageCents(items: readonly Transaction[], unit: DateUnit, toda
   return Math.round(sumCents(items) / countCalendarUnits(first, today, unit))
 }
 
+/** Record count and total for every category that has records, keyed by category id. */
+export function summarizeByCategory(items: readonly Transaction[]) {
+  const summaries = new Map<string, { count: number; totalCents: number }>()
+  for (const item of items) {
+    const summary = summaries.get(item.categoryId) ?? { count: 0, totalCents: 0 }
+    summary.count += 1
+    summary.totalCents += item.amountCents
+    summaries.set(item.categoryId, summary)
+  }
+  return summaries
+}
+
 /** The category with the highest total, or null without records. */
 export function topCategory(items: readonly Transaction[]) {
-  const totals = new Map<string, number>()
-  for (const item of items) {
-    totals.set(item.categoryId, (totals.get(item.categoryId) ?? 0) + item.amountCents)
-  }
   let top: { categoryId: string; totalCents: number } | null = null
-  for (const [categoryId, totalCents] of totals) {
+  for (const [categoryId, { totalCents }] of summarizeByCategory(items)) {
     if (!top || totalCents > top.totalCents) top = { categoryId, totalCents }
   }
   return top

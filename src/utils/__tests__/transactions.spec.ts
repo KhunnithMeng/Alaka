@@ -6,6 +6,7 @@ import {
   filterTransactions,
   inCurrentPeriod,
   sortTransactions,
+  summarizeByCategory,
   sumCents,
   topCategory,
 } from '../transactions'
@@ -24,9 +25,17 @@ describe('statistics', () => {
     expect(sumCents(inCurrentPeriod(expenses, 'month', TODAY))).toBe(85835)
   })
 
+  it('counts and totals records by category', () => {
+    const summaries = summarizeByCategory(expenses)
+    expect(summaries.get('expense-housing')).toEqual({ count: 6, totalCents: 270000 })
+    const total = [...summaries.values()].reduce((sum, item) => sum + item.totalCents, 0)
+    expect(total).toBe(sumCents(expenses))
+  })
+
   it('handles no records', () => {
     expect(averageCents([], 'day', TODAY)).toBe(0)
     expect(topCategory([])).toBeNull()
+    expect(summarizeByCategory([]).size).toBe(0)
   })
 })
 
