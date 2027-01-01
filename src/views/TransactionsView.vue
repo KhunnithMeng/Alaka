@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import FinanceDataGate from '@/components/FinanceDataGate.vue'
 import TransactionDrawer from '@/components/transactions/TransactionDrawer.vue'
 import TransactionFilterBar from '@/components/transactions/TransactionFilterBar.vue'
 import TransactionStats from '@/components/transactions/TransactionStats.vue'
 import TransactionTable from '@/components/transactions/TransactionTable.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { useConfirm } from '@/composables/useConfirm'
 import { useProgress } from '@/composables/useProgress'
@@ -86,7 +86,7 @@ async function remove(transaction: Transaction) {
     </template>
   </PageHeader>
 
-  <template v-if="finance.status === 'ready'">
+  <FinanceDataGate :icon="config.icon">
     <TransactionStats
       :kind="kind"
       :transactions="transactions"
@@ -103,23 +103,13 @@ async function remove(transaction: Transaction) {
         @delete="remove"
       />
     </div>
-  </template>
 
-  <EmptyState
-    v-else-if="finance.status === 'error'"
-    :icon="config.icon"
-    title="Could not load your records"
-    description="Check your connection and try again."
-  >
-    <BaseButton class="mt-2" @click="finance.load()">Try again</BaseButton>
-  </EmptyState>
-
-  <div v-else role="status" class="grid gap-6 motion-safe:animate-pulse">
-    <span class="sr-only">Loading records</span>
-    <div class="h-46 rounded-card bg-surface" />
-    <div class="h-24 rounded-card bg-surface" />
-    <div class="h-96 rounded-card bg-surface" />
-  </div>
+    <template #skeleton>
+      <div class="h-46 rounded-card bg-surface" />
+      <div class="h-24 rounded-card bg-surface" />
+      <div class="h-96 rounded-card bg-surface" />
+    </template>
+  </FinanceDataGate>
 
   <TransactionDrawer v-model:open="isDrawerOpen" :kind="kind" :transaction="editing" />
 </template>
