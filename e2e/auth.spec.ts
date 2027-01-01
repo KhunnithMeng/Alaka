@@ -20,6 +20,12 @@ test('signs in, returns to the requested page and signs out', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
 })
 
+test('shows the sign-in form at the site root', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
+  await expect(page.getByLabel('Email')).toBeVisible()
+})
+
 test('creates an account', async ({ page }) => {
   await page.goto('/signup')
   await page.getByLabel('Full name').fill('Test Person')

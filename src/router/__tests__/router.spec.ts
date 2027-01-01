@@ -21,6 +21,20 @@ describe('route access', () => {
     expect(router.currentRoute.value.query.redirect).toBe('/expenses')
   })
 
+  it.each(['/', '/auth'])('shows the sign-in form when a signed-out visitor opens %s', async (path) => {
+    const router = createAppRouter(createMemoryHistory())
+    await router.push(path)
+    expect(router.currentRoute.value.fullPath).toBe('/login')
+    expect(router.currentRoute.value.name).toBe('login')
+  })
+
+  it('opens the dashboard at / for signed-in users', async () => {
+    await useAuthStore().signIn(credentials)
+    const router = createAppRouter(createMemoryHistory())
+    await router.push('/')
+    expect(router.currentRoute.value.name).toBe('dashboard')
+  })
+
   it('keeps signed-in users away from the sign-in page', async () => {
     await useAuthStore().signIn(credentials)
     const router = createAppRouter(createMemoryHistory())
