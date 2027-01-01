@@ -61,7 +61,7 @@ const { values, errors, submit, isSubmitting, submitError } = useForm({
       <CheckboxField v-model="values.remember" name="remember">Remember me</CheckboxField>
       <button
         type="button"
-        class="font-semibold text-link underline"
+        class="min-h-6 font-semibold text-link underline"
         @click="showToast('Password reset is coming soon')"
       >
         Forgot password?

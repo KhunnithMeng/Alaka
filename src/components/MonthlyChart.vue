@@ -16,7 +16,7 @@ const hasRecords = computed(() =>
 )
 
 const series = computed(() => [
-  { key: 'incomeCents' as const, label: 'Income', color: 'bg-income' },
+  { key: 'incomeCents' as const, label: 'Income', color: 'bg-chart-income' },
   { key: 'expenseCents' as const, label: 'Expenses', color: 'bg-chart-expense' },
   ...(showNet ? [{ key: 'netCents' as const, label: 'Net savings', color: 'bg-net' }] : []),
 ])

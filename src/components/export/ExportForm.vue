@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
 import FormActions from '@/components/ui/FormActions.vue'
 import SelectField from '@/components/ui/SelectField.vue'
-import TextField from '@/components/ui/TextField.vue'
 import type { ExportRequest } from '@/composables/useExport'
 import { useToast } from '@/composables/useToast'
 import { useToday } from '@/composables/useToday'
@@ -88,10 +88,17 @@ function download() {
     <template v-if="request.type === 'records'">
       <SelectField v-model="values.kind" label="What to export" :options="kindOptions" />
       <SelectField v-model="values.period" label="Period" :options="periodOptions" />
-      <div v-if="values.period === 'custom'" class="grid gap-3 min-[400px]:grid-cols-2">
-        <TextField v-model="values.from" label="From" type="date" :max="values.to || today" />
-        <TextField v-model="values.to" label="To" type="date" :min="values.from" :max="today" />
-      </div>
+      <template v-if="values.period === 'custom'">
+        <DatePicker v-model="values.from" inline required label="From" :max="values.to" />
+        <DatePicker
+          v-model="values.to"
+          inline
+          required
+          label="To"
+          :min="values.from"
+          :max="today"
+        />
+      </template>
     </template>
     <p class="text-muted" role="status">{{ status }}</p>
     <FormActions submit-label="Download CSV" :disabled="count === 0" @cancel="$emit('close')" />

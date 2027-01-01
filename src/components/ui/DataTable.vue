@@ -32,7 +32,7 @@ function ariaSort(column: TableColumn) {
 </script>
 
 <template>
-  <div class="rounded-card bg-surface shadow-card">
+  <div class="min-w-0 rounded-card bg-surface shadow-card">
     <div class="overflow-x-auto rounded-t-card">
       <table class="w-full min-w-160 border-collapse">
         <thead class="bg-surface-head text-xs text-muted">
@@ -45,7 +45,12 @@ function ariaSort(column: TableColumn) {
               :class="column.align === 'right' ? 'text-right' : 'text-left'"
               :aria-sort="ariaSort(column)"
             >
-              <button v-if="column.sortable" type="button" @click="sortBy(column.key)">
+              <button
+                v-if="column.sortable"
+                type="button"
+                class="-my-1 py-1"
+                @click="sortBy(column.key)"
+              >
                 {{ column.label }}
                 <span v-if="sort?.key === column.key" aria-hidden="true">{{
                   sort.direction === 'asc' ? '↑' : '↓'
