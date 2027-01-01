@@ -5,7 +5,9 @@ import FinanceDataGate from '@/components/FinanceDataGate.vue'
 import DayReport from '@/components/report/DayReport.vue'
 import PeriodReport from '@/components/report/PeriodReport.vue'
 import ReportPeriodPicker from '@/components/report/ReportPeriodPicker.vue'
+import YearlyHistory from '@/components/report/YearlyHistory.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
+import SegmentedToggle from '@/components/ui/SegmentedToggle.vue'
 import { useToday } from '@/composables/useToday'
 import { useFinanceStore } from '@/stores/finance'
 import { formatDate } from '@/utils/date'
@@ -16,7 +18,21 @@ const router = useRouter()
 const finance = useFinanceStore()
 const today = useToday()
 
-// The period lives in the URL, so it survives a reload and can be linked to.
+// The view and the period live in the URL, so they survive a reload and can be linked to.
+const views = [
+  { value: 'overview', label: 'Overview' },
+  { value: 'history', label: 'Yearly history' },
+] as const
+const view = computed<(typeof views)[number]['value']>({
+  get: () => (route.query.view === 'history' ? 'history' : 'overview'),
+  // Keeps the period for when the user comes back to the overview
+  set: (value) => {
+    router.replace({
+      query: { ...route.query, view: value === 'history' ? value : undefined },
+    })
+  },
+})
+
 const selection = computed(() => parseReportQuery(route.query, today.value))
 
 function setPeriod(period: ReportPeriod, dates?: { from: string; to?: string }) {
@@ -26,6 +42,7 @@ function setPeriod(period: ReportPeriod, dates?: { from: string; to?: string }) 
 }
 
 const description = computed(() => {
+  if (view.value === 'history') return 'Income, expenses and savings for every year.'
   const { period, range } = selection.value
   if (period === 'today') return `Daily summary for ${formatDate(range.from)}.`
   const describe = (from: string, to: string) => `${formatDate(from)} to ${formatDate(to)}`
@@ -37,7 +54,9 @@ const description = computed(() => {
   <PageHeader title="Report" :description="description" />
 
   <FinanceDataGate icon="trend">
-    <div class="grid gap-6">
+    <SegmentedToggle v-model="view" shape="underline" label="Report view" :options="views" />
+    <YearlyHistory v-if="view === 'history'" :transactions="finance.transactions" />
+    <div v-else class="grid gap-6">
       <ReportPeriodPicker v-bind="selection" @change="setPeriod" />
       <DayReport
         v-if="selection.period === 'today'"

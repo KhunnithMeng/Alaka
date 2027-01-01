@@ -73,3 +73,29 @@ test('explains the period with a chart, highlights and tables', async ({ page })
   await expect(page.getByText('No income in this period.')).toBeVisible()
   await expect(page.getByText('No activity in this period.')).toBeVisible()
 })
+
+test('shows every year and opens its months', async ({ page }) => {
+  await signIn(page, '/report?period=year')
+  await page.getByRole('button', { name: 'Yearly history' }).click()
+  const table = page.getByRole('table', { name: 'Yearly history' })
+  await expect(page.getByText('All-time income')).toBeVisible()
+  await expect(table.getByRole('row')).toHaveCount(4)
+  await expect(table.getByRole('row', { name: /2024/ })).toContainText('-$250.00 deficit')
+  await expect(table.getByRole('row', { name: /2024/ })).toContainText('-23%')
+
+  const year = table.getByRole('button', { name: '2026' })
+  await year.click()
+  await expect(year).toHaveAttribute('aria-expanded', 'true')
+  await expect(table.getByRole('row')).toHaveCount(16)
+  await expect(table.getByRole('row', { name: /December/ })).toContainText('+$1,136.65 saved')
+  await year.click()
+  await expect(table.getByRole('row')).toHaveCount(4)
+
+  await page.reload()
+  await expect(table).toBeVisible()
+  await page.getByRole('button', { name: 'Overview' }).click()
+  await expect(page.getByRole('button', { name: 'This year' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
