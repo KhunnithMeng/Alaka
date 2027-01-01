@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseReportQuery } from '../report'
+import { parseReportQuery, reportMonths } from '../report'
 
 const range = (query: Record<string, unknown>, today = '2026-12-30') => {
   const { from, to, previousFrom, previousTo } = parseReportQuery(query, today).range
@@ -45,5 +45,32 @@ describe('parseReportQuery', () => {
       '2026-12-10',
     ])
     expect(parseReportQuery({ period: 'nonsense' }, '2026-12-30').period).toBe('month')
+  })
+})
+
+describe('reportMonths', () => {
+  const months = (query: Record<string, unknown>) =>
+    reportMonths(parseReportQuery(query, '2026-12-30'))
+
+  it('shows six months for this month, and the months so far for this year', () => {
+    expect(months({}).map((item) => item.month)).toEqual([
+      '2026-07',
+      '2026-08',
+      '2026-09',
+      '2026-10',
+      '2026-11',
+      '2026-12',
+    ])
+    expect(months({ period: 'year' })).toHaveLength(12)
+  })
+
+  it('cuts custom months to the chosen dates and stops at twelve', () => {
+    expect(months({ period: 'custom', from: '2026-10-15', to: '2026-11-10' })).toEqual([
+      { month: '2026-10', from: '2026-10-15', to: '2026-10-31' },
+      { month: '2026-11', from: '2026-11-01', to: '2026-11-10' },
+    ])
+    const long = months({ period: 'custom', from: '2024-01-15' })
+    expect(long).toHaveLength(12)
+    expect(long[0]!.from).toBe('2026-01-01')
   })
 })

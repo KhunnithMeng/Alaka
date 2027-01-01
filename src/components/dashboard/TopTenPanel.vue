@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CategoryBadge from '@/components/CategoryBadge.vue'
+import PanelCard from '@/components/ui/PanelCard.vue'
 import SegmentedToggle from '@/components/ui/SegmentedToggle.vue'
 import { transactionKinds } from '@/config/transactionKinds'
 import type { Category, Kind, Transaction } from '@/types'
 import { formatDate, formatMonth, formatWeekday } from '@/utils/date'
 import { formatSignedAmount, inMonth, sortTransactions } from '@/utils/transactions'
-import DashboardPanel from './DashboardPanel.vue'
 
 const props = defineProps<{
   /** YYYY-MM */
@@ -36,7 +36,7 @@ const rows = computed(() =>
 </script>
 
 <template>
-  <DashboardPanel
+  <PanelCard
     :icon="config.icon"
     :title="title"
     :description="`Highest to lowest, ${formatMonth(`${month}-01`)}`"
@@ -87,5 +87,5 @@ const rows = computed(() =>
         </tr>
       </tbody>
     </table>
-  </DashboardPanel>
+  </PanelCard>
 </template>

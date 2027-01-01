@@ -3,11 +3,11 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import KindBadge from '@/components/KindBadge.vue'
 import CategoryTile from '@/components/categories/CategoryTile.vue'
+import PanelCard from '@/components/ui/PanelCard.vue'
 import { transactionKinds } from '@/config/transactionKinds'
 import type { Category, Transaction } from '@/types'
 import { formatDate, formatMonth } from '@/utils/date'
 import { formatSignedAmount, inMonth, sortTransactions } from '@/utils/transactions'
-import DashboardPanel from './DashboardPanel.vue'
 
 const props = defineProps<{
   /** YYYY-MM */
@@ -28,7 +28,7 @@ const rows = computed(() =>
 </script>
 
 <template>
-  <DashboardPanel
+  <PanelCard
     icon="clock"
     title="Recent Transactions"
     :description="`Latest in ${formatMonth(`${month}-01`)}`"
@@ -64,5 +64,5 @@ const rows = computed(() =>
         </b>
       </li>
     </ul>
-  </DashboardPanel>
+  </PanelCard>
 </template>

@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import FinanceDataGate from '@/components/FinanceDataGate.vue'
 import DayReport from '@/components/report/DayReport.vue'
-import PeriodStats from '@/components/report/PeriodStats.vue'
+import PeriodReport from '@/components/report/PeriodReport.vue'
 import ReportPeriodPicker from '@/components/report/ReportPeriodPicker.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { useToday } from '@/composables/useToday'
@@ -46,17 +46,19 @@ const description = computed(() => {
         :expenses="finance.transactionsByKind.expense"
         :categories-by-id="finance.categoriesById"
       />
-      <PeriodStats
+      <PeriodReport
         v-else
-        :range="selection.range"
+        :selection="selection"
         :income="finance.transactionsByKind.income"
         :expenses="finance.transactionsByKind.expense"
+        :categories-by-id="finance.categoriesById"
       />
     </div>
 
     <template #skeleton>
       <div class="h-9 w-80 max-w-full rounded-lg bg-surface" />
       <div class="h-32 rounded-card bg-surface" />
+      <div class="h-80 rounded-card bg-surface" />
     </template>
   </FinanceDataGate>
 </template>

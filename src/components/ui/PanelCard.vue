@@ -6,9 +6,11 @@ import type { IconName } from '@/components/ui/icons'
 defineProps<{
   icon: IconName
   title: string
-  description: string
+  description?: string
   /** Any CSS color for the icon. The default is the brand green. */
   accent?: string
+  /** A filled square icon instead of a tinted circle */
+  solid?: boolean
 }>()
 </script>
 
@@ -18,7 +20,10 @@ defineProps<{
   >
     <header class="flex flex-wrap items-center gap-3">
       <span
-        class="grid size-9 shrink-0 place-items-center rounded-full bg-primary/15 text-link"
+        class="grid size-9 shrink-0 place-items-center"
+        :class="
+          solid ? 'rounded-[10px] bg-primary text-white' : 'rounded-full bg-primary/15 text-link'
+        "
         :style="
           accent && {
             color: accent,
@@ -30,7 +35,7 @@ defineProps<{
       </span>
       <div class="mr-auto min-w-0">
         <h2 class="text-base font-bold">{{ title }}</h2>
-        <p class="text-xs text-muted">{{ description }}</p>
+        <p v-if="description" class="text-xs text-muted">{{ description }}</p>
       </div>
       <slot name="action" />
     </header>

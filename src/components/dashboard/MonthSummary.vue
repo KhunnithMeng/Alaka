@@ -76,7 +76,7 @@ const left = computed(() => {
       :label="left.label"
       :value="left.value"
       :negative="left.isOver"
-      :accent="left.isOver ? 'var(--expense)' : '#7c5ce0'"
+      :accent="left.isOver ? 'var(--expense)' : 'var(--net)'"
     >
       {{ left.note }}
     </SummaryCard>

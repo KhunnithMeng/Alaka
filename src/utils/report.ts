@@ -1,4 +1,4 @@
-import { addDays, addMonths, countCalendarUnits, isDate, monthOf } from './date'
+import { addDays, addMonths, countCalendarUnits, isDate, monthOf, shiftMonth } from './date'
 
 export type ReportPeriod = 'today' | 'month' | 'year' | 'custom'
 
@@ -64,4 +64,25 @@ export function parseReportQuery(query: Record<string, unknown>, today: string):
   // Three months, counting the last one
   const from = readDate(query.from, addMonths(`${monthOf(to)}-01`, -2))
   return { period, range: toRange(period, from > to ? to : from, to, today) }
+}
+
+const MAX_MONTHS = 12
+
+/**
+ * The months in the report chart, oldest first. This month shows six months for context.
+ * Longer periods show their own months, up to the last twelve, cut to the chosen dates.
+ */
+export function reportMonths({ period, range }: ReportSelection) {
+  const last = monthOf(range.to)
+  const count =
+    period === 'month' ? 6 : Math.min(countCalendarUnits(range.from, range.to, 'month'), MAX_MONTHS)
+  return Array.from({ length: count }, (_, index) => {
+    const month = shiftMonth(last, index - count + 1)
+    const first = `${month}-01`
+    return {
+      month,
+      from: period !== 'month' && range.from > first ? range.from : first,
+      to: month === last ? range.to : addDays(addMonths(first, 1), -1),
+    }
+  })
 }
