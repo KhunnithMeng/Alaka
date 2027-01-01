@@ -14,6 +14,7 @@ declare module 'vue-router' {
 const PlaceholderView = () => import('@/views/PlaceholderView.vue')
 const CategoriesView = () => import('@/views/CategoriesView.vue')
 const DashboardView = () => import('@/views/DashboardView.vue')
+const ProfileView = () => import('@/views/ProfileView.vue')
 const ReportView = () => import('@/views/ReportView.vue')
 const TransactionsView = () => import('@/views/TransactionsView.vue')
 
@@ -79,8 +80,8 @@ export const routes: RouteRecordRaw[] = [
       {
         path: 'profile',
         name: 'profile',
-        component: PlaceholderView,
-        meta: { title: 'My Profile', description: 'Manage your account details and security.' },
+        component: ProfileView,
+        meta: { title: 'My Profile' },
       },
       {
         path: 'settings',

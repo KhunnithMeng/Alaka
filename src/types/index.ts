@@ -33,6 +33,18 @@ export interface User {
   avatarUrl?: string
 }
 
+/** What the user can edit. The photo is saved on its own. */
+export interface ProfileInput {
+  name: string
+  email: string
+  phone: string
+}
+
+export interface PasswordChange {
+  currentPassword: string
+  newPassword: string
+}
+
 export interface SignInPayload {
   email: string
   password: string

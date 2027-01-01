@@ -61,5 +61,12 @@ export function useForm<T extends object>({ initial, rules, onSubmit }: FormOpti
     }
   }
 
-  return { values, errors, submit, isSubmitting, submitError }
+  /** Goes back to the initial values, without errors */
+  function reset() {
+    Object.assign(values, initial)
+    wasSubmitted.value = false
+    submitError.value = ''
+  }
+
+  return { values, errors, submit, reset, isSubmitting, submitError }
 }

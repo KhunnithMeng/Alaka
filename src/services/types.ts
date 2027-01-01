@@ -1,6 +1,8 @@
 import type {
   Category,
   CategoryInput,
+  PasswordChange,
+  ProfileInput,
   SignInPayload,
   SignUpPayload,
   Transaction,
@@ -14,6 +16,13 @@ export interface AuthService {
   signIn(payload: SignInPayload): Promise<User>
   signUp(payload: SignUpPayload): Promise<User>
   signOut(): Promise<void>
+  /** Fails when another account uses the email. */
+  updateProfile(input: ProfileInput): Promise<User>
+  /** Takes an image as a data URL, or null to remove the photo. */
+  updatePhoto(imageUrl: string | null): Promise<User>
+  changePassword(change: PasswordChange): Promise<void>
+  /** Deletes the account with all its records, and signs out. */
+  deleteAccount(): Promise<void>
 }
 
 export interface FinanceService {
