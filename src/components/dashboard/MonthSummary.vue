@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import ChangeNote from '@/components/ChangeNote.vue'
 import { useToday } from '@/composables/useToday'
 import type { Transaction } from '@/types'
 import { formatMonth, monthOf, shiftMonth } from '@/utils/date'
 import { percentChange, savingsRate } from '@/utils/finance'
 import { formatMoney } from '@/utils/money'
 import { inMonth, sumCents } from '@/utils/transactions'
-import MonthChange from './MonthChange.vue'
 import SummaryCard from './SummaryCard.vue'
 
 const props = defineProps<{
@@ -60,7 +60,7 @@ const left = computed(() => {
       accent="var(--income)"
       :to="{ name: 'income' }"
     >
-      <MonthChange :percent="totals.incomeChange" good-when="up" />
+      <ChangeNote since="previous month" :percent="totals.incomeChange" good-when="up" />
     </SummaryCard>
     <SummaryCard
       icon="arrowDown"
@@ -69,7 +69,7 @@ const left = computed(() => {
       accent="var(--expense)"
       :to="{ name: 'expenses' }"
     >
-      <MonthChange :percent="totals.expenseChange" good-when="down" />
+      <ChangeNote since="previous month" :percent="totals.expenseChange" good-when="down" />
     </SummaryCard>
     <SummaryCard
       icon="target"

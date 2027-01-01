@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-const { percent, goodWhen } = defineProps<{
-  /** Change from the previous month, or null when there is nothing to compare with */
+const { percent, goodWhen, since } = defineProps<{
+  /** What the change is measured from, such as "previous month" */
+  since: string
+  /** Percentage change, or null when there is nothing to compare with */
   percent: number | null
   /** Rising income is good, rising expenses are not */
   goodWhen: 'up' | 'down'
@@ -33,7 +35,7 @@ const change = computed(() => {
     <b class="mr-2 whitespace-nowrap" :class="change.color">
       <span aria-hidden="true">{{ change.arrow }}</span> {{ change.text }}
     </b>
-    vs. previous month
+    vs. {{ since }}
   </template>
-  <template v-else>No data for previous month</template>
+  <template v-else>No data for {{ since }}</template>
 </template>
