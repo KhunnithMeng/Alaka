@@ -1,39 +1,126 @@
 @import 'tailwindcss';
-@import './base.css' layer(base);
 
-/* Keep global element styles in the base layer: unlayered CSS overrides Tailwind utilities. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Values that change with the theme. Components use the utilities mapped in @theme below. */
+:root {
+  color-scheme: light;
+  --canvas: #dce2df;
+  --surface: #ebefed;
+  --surface-head: #e1e7e4;
+  --ink: #202b27;
+  --muted: #57625d;
+  --line: #c8d1cc;
+  --link: #176b4a;
+  --sidebar: #173d35;
+  --income: #198754;
+  --expense: #dc4545;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #101614;
+  --surface: #19211e;
+  --surface-head: #202a26;
+  --ink: #e6ece9;
+  --muted: #9fada6;
+  --line: #313e38;
+  --link: #6fd6a0;
+  --sidebar: #0d2b22;
+  --income: #4cc38a;
+  --expense: #ff7b7b;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-head: var(--surface-head);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-link: var(--link);
+  --color-sidebar: var(--sidebar);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+}
+
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+
+  /* The same in both themes */
+  --color-primary: #176b4a;
+  --color-focus: #5cbe91;
+
+  /* The sidebar and brand panel are always dark, so they have their own text colors */
+  --color-sidebar-text: #cfdcd7;
+  --color-sidebar-caption: #a9c4b9;
+  --color-sidebar-positive: #6fd6a0;
+  --color-sidebar-negative: #ff8d8d;
+
+  --radius-card: 14px;
+  --shadow-card: 0 1px 3px rgb(23 61 53 / 0.08);
+  --shadow-popover: 0 10px 30px rgb(0 0 0 / 0.2);
+
+  --animate-slide-in: slide-in 0.2s ease-out;
+  --animate-rise: rise 0.18s ease-out;
+
+  @keyframes slide-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+
+  /* Design breakpoints: phone up to 680px, compact sidebar up to 1024px */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 42.5625rem; /* 681px */
+  --breakpoint-md: 50.0625rem; /* 801px */
+  --breakpoint-lg: 64.0625rem; /* 1025px */
+  --breakpoint-xl: 75.0625rem; /* 1201px */
+}
+
+/* The look shared by inputs, selects and the date picker button */
+@utility field-control {
+  width: 100%;
+  min-height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background-color: var(--surface);
+  padding: 0.5rem 0.625rem;
+
+  &[aria-invalid='true'] {
+    border-color: var(--expense);
+  }
+}
+
 @layer base {
-  #app {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 2rem;
-    font-weight: normal;
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
   }
 
-  a,
-  .green {
-    text-decoration: none;
-    color: hsla(160, 100%, 37%, 1);
-    transition: 0.4s;
-    padding: 3px;
+  button:not(:disabled) {
+    cursor: pointer;
   }
 
-  @media (hover: hover) {
-    a:hover {
-      background-color: hsla(160, 100%, 37%, 0.2);
-    }
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
   }
 
-  @media (min-width: 1024px) {
-    body {
-      display: flex;
-      place-items: center;
-    }
-
-    #app {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 0 2rem;
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
     }
   }
 }

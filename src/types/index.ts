@@ -1,0 +1,43 @@
+export type Kind = 'income' | 'expense'
+
+export interface Category {
+  id: string
+  kind: Kind
+  name: string
+  description: string
+  icon: string
+  hue: number
+}
+
+export interface Transaction {
+  id: string
+  kind: Kind
+  /** Local calendar date, YYYY-MM-DD */
+  date: string
+  amountCents: number
+  categoryId: string
+  remark: string
+}
+
+/** What the user enters; the service assigns the id. */
+export type TransactionInput = Omit<Transaction, 'id'>
+
+export interface User {
+  id: string
+  name: string
+  email: string
+  phone?: string
+  avatarUrl?: string
+}
+
+export interface SignInPayload {
+  email: string
+  password: string
+  remember: boolean
+}
+
+export interface SignUpPayload {
+  name: string
+  email: string
+  password: string
+}

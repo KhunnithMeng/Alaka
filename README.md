@@ -1,6 +1,25 @@
 # Alaka
 
-This template should help get you started developing with Vue 3 in Vite.
+Personal finance management, built with Vue 3, TypeScript, Vite, Pinia and Tailwind CSS.
+
+There is no backend yet. Data comes from the mock services in `src/services/mock`. Sign in with
+`dara@example.com` and any password, or create an account. The mock sign-in is not secure,
+and changes to records last only until the page is reloaded.
+
+## Structure
+
+| Folder | Contents |
+| --- | --- |
+| `src/views` | One component per route |
+| `src/layouts` | Page frames: signed in (`AppLayout`) and signed out (`AuthLayout`) |
+| `src/components/ui` | Reusable building blocks with no business logic |
+| `src/components/layout`, `auth`, `transactions` | Components for one area of the app |
+| `src/composables` | Reusable stateful logic (`useForm`, `useToast`, `useTheme`) |
+| `src/stores` | Shared state (Pinia) |
+| `src/services` | Async data access; swap the mocks for an API in `index.ts` |
+| `src/utils` | Pure functions: money, calculations, validators |
+
+Money is stored as integer cents. Theme colors and breakpoints are in `src/assets/main.css`.
 
 ## Recommended IDE Setup
 
