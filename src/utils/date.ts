@@ -1,3 +1,6 @@
+import { useSettings } from '@/composables/useSettings'
+import type { Settings } from '@/types'
+
 // Dates are plain YYYY-MM-DD strings, which sort and compare correctly as text.
 // They are converted through UTC only for arithmetic and labels, so time zones cannot shift a day.
 
@@ -7,7 +10,7 @@ const fromUtc = (date: Date) => date.toISOString().slice(0, 10)
 
 const formatter = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' })
-const dateFormat = formatter({ day: 'numeric', month: 'short', year: 'numeric' })
+const mediumDateFormat = formatter({ day: 'numeric', month: 'short', year: 'numeric' })
 const weekdayFormat = formatter({ weekday: 'long' })
 const monthFormat = formatter({ month: 'long', year: 'numeric' })
 
@@ -22,8 +25,13 @@ export function isDate(text: string) {
   return !Number.isNaN(date.getTime()) && fromUtc(date) === text
 }
 
-/** "2026-12-30" -> "30 Dec 2026" */
-export const formatDate = (date: string) => dateFormat.format(toUtc(date))
+/** "2026-12-30" -> "30 Dec 2026", or the format chosen in Settings */
+export function formatDate(date: string) {
+  const { dateFormat } = useSettings()
+  if (dateFormat === 'iso') return date
+  if (dateFormat === 'slash') return date.split('-').reverse().join('/')
+  return mediumDateFormat.format(toUtc(date))
+}
 /** "2026-12-30" -> "Wednesday" */
 export const formatWeekday = (date: string) => weekdayFormat.format(toUtc(date))
 /** "2026-12-30" -> "December 2026" */
@@ -69,8 +77,9 @@ export function daysInMonth(date: string) {
   return Array.from({ length: count }, (_, index) => addDays(first, index))
 }
 
-/** 0 is Monday, 6 is Sunday. */
-export const weekdayIndex = (date: string) => (toUtc(date).getUTCDay() + 6) % 7
+/** Position in the week, from 0 to 6. */
+export const weekdayIndex = (date: string, weekStart: Settings['weekStart']) =>
+  (toUtc(date).getUTCDay() + (weekStart === 'monday' ? 6 : 0)) % 7
 
 export type DateUnit = 'day' | 'month' | 'year'
 

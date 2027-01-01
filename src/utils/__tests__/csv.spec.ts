@@ -44,7 +44,7 @@ describe('export rows', () => {
         range: { from: '2026-12-01', to: '2026-12-31' },
       }),
     ).toEqual([
-      ['Type', 'Date', 'Amount', 'Category', 'Remark'],
+      ['Type', 'Date', 'Amount (USD)', 'Category', 'Remark'],
       ['Income', '2026-12-02', '500.00', 'Food', 'Note'],
       ['Expense', '2026-12-01', '12.05', 'Food', 'Note'],
     ])

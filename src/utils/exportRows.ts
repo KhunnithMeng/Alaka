@@ -1,3 +1,4 @@
+import { useSettings } from '@/composables/useSettings'
 import type { Category, Kind, Transaction } from '@/types'
 import { savingsRate } from './finance'
 import type { YearHistory } from './history'
@@ -11,6 +12,9 @@ export interface RecordExport {
 }
 
 const typeNames: Record<Kind, string> = { income: 'Income', expense: 'Expense' }
+
+/** Amounts are in the currency shown in the app, so the headers name it. */
+const withCurrency = (label: string) => `${label} (${useSettings().currency})`
 
 /** Income first, then expenses, newest first within each. */
 export function recordRows(
@@ -31,7 +35,7 @@ export function recordRows(
         item.remark,
       ]),
   )
-  return [['Type', 'Date', 'Amount', 'Category', 'Remark'], ...rows]
+  return [['Type', 'Date', withCurrency('Amount'), 'Category', 'Remark'], ...rows]
 }
 
 export function historyRows(years: readonly YearHistory[]) {
@@ -45,5 +49,8 @@ export function historyRows(years: readonly YearHistory[]) {
       rate === null ? '' : `${Math.round(rate * 100)}%`,
     ]
   })
-  return [['Year', 'Income', 'Expenses', 'Saved or deficit', 'Savings rate'], ...rows]
+  return [
+    ['Year', ...['Income', 'Expenses', 'Saved or deficit'].map(withCurrency), 'Savings rate'],
+    ...rows,
+  ]
 }

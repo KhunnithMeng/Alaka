@@ -25,6 +25,19 @@ export interface Transaction {
 /** What the user enters; the service assigns the id. */
 export type TransactionInput = Omit<Transaction, 'id'>
 
+export type Currency = 'USD' | 'KHR'
+
+export interface Settings {
+  currency: Currency
+  /** 31 Dec 2026, 31/12/2026 or 2026-12-31 */
+  dateFormat: 'medium' | 'slash' | 'iso'
+  weekStart: 'monday' | 'sunday'
+  compactTables: boolean
+  dailyReminder: boolean
+  weeklySummary: boolean
+  securityAlerts: boolean
+}
+
 export interface User {
   id: string
   name: string

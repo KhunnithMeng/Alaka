@@ -31,7 +31,7 @@ describe('date', () => {
 
   it('describes a month', () => {
     expect(daysInMonth('2028-02-10')).toHaveLength(29)
-    expect(weekdayIndex('2026-12-28')).toBe(0) // Monday
+    expect(weekdayIndex('2026-12-28', 'monday')).toBe(0) // Monday
     expect(formatDate('2026-12-30')).toBe('30 Dec 2026')
   })
 

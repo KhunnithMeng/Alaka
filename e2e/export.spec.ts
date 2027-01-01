@@ -20,7 +20,7 @@ test('exports the period shown on the report', async ({ page }) => {
   await expect(dialog.getByText('17 records will be exported.')).toBeVisible()
   const file = await download(page)
   expect(file.name).toBe('alaka-records-2026-12-01-to-2026-12-30.csv')
-  expect(file.lines[0]).toBe('\uFEFFType,Date,Amount,Category,Remark')
+  expect(file.lines[0]).toBe('\uFEFFType,Date,Amount (USD),Category,Remark')
   expect(file.lines).toHaveLength(18)
   await expect(dialog).toBeHidden()
   await expect(page.getByText('Export started')).toBeVisible()

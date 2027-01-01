@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { useDismissable } from '@/composables/useDismissable'
+import { useSettings } from '@/composables/useSettings'
 import { useToday } from '@/composables/useToday'
 import { addDays, addMonths, daysInMonth, formatDate, formatMonth, weekdayIndex } from '@/utils/date'
 import AppIcon from './AppIcon.vue'
@@ -20,8 +21,12 @@ const props = defineProps<{
 /** YYYY-MM-DD, or an empty string */
 const model = defineModel<string>({ required: true })
 
-const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
-
+const settings = useSettings()
+const weekdays = computed(() =>
+  settings.weekStart === 'monday'
+    ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
+    : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+)
 const today = useToday()
 const root = useTemplateRef('root')
 const grid = useTemplateRef('grid')
@@ -125,7 +130,7 @@ function handleKeydown(event: KeyboardEvent) {
       </div>
 
       <div class="grid grid-cols-7 gap-0.5 text-center text-[11px] text-muted" aria-hidden="true">
-        <span v-for="day in WEEKDAYS" :key="day" class="py-1">{{ day }}</span>
+        <span v-for="day in weekdays" :key="day" class="py-1">{{ day }}</span>
       </div>
       <div ref="grid" class="grid grid-cols-7 gap-0.5" @keydown="handleKeydown">
         <button
@@ -134,7 +139,7 @@ function handleKeydown(event: KeyboardEvent) {
           type="button"
           class="min-h-[34px] rounded-full font-medium enabled:hover:bg-canvas disabled:cursor-default disabled:opacity-30 aria-pressed:bg-primary! aria-pressed:font-semibold aria-pressed:text-white"
           :class="date === today && 'inset-ring-[1.5px] inset-ring-primary'"
-          :style="index === 0 ? { gridColumnStart: weekdayIndex(date) + 1 } : undefined"
+          :style="index === 0 ? { gridColumnStart: weekdayIndex(date, settings.weekStart) + 1 } : undefined"
           :tabindex="date === activeDate ? 0 : -1"
           :aria-label="formatDate(date)"
           :aria-pressed="date === model"

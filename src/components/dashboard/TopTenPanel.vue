@@ -67,7 +67,7 @@ const rows = computed(() =>
           <td class="@max-[420px]:hidden">{{ index + 1 }}</td>
           <td class="whitespace-nowrap">
             {{ formatDate(row.date) }}
-            <small class="block text-xs text-muted">{{ formatWeekday(row.date) }}</small>
+            <small class="in-data-compact:hidden block text-xs text-muted">{{ formatWeekday(row.date) }}</small>
           </td>
           <td class="@max-[420px]:hidden">
             <CategoryBadge v-if="row.category" :category="row.category" />
