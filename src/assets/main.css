@@ -138,6 +138,31 @@
   }
 }
 
+/* Hides the content behind a pulsing bar, and keeps its size */
+@utility skeleton {
+  position: relative;
+
+  & > * {
+    visibility: hidden;
+  }
+
+  color: transparent;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin-block: auto;
+    height: 1.25rem;
+    border-radius: 0.5rem;
+    background-color: color-mix(in srgb, var(--ink) 14%, transparent);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: var(--animate-pulse);
+    }
+  }
+}
+
 @layer base {
   body {
     background: var(--canvas);

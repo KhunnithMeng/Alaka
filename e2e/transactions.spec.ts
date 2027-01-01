@@ -15,20 +15,40 @@ test('adds, edits and deletes an expense', async ({ page }) => {
   await drawer.getByLabel('Category').selectOption('Food')
   await drawer.getByLabel('Remark').fill('E2E <b>lunch</b>')
   await drawer.getByRole('button', { name: 'Save expense' }).click()
-  await expect(page.getByText('Expense added')).toBeVisible()
+  await expect(drawer.getByText('Expense added: $12.34')).toBeVisible()
+
+  // The panel stays open and is ready for the next record
+  await expect(drawer.getByLabel('Amount (USD)')).toBeFocused()
+  await expect(drawer.getByLabel('Amount (USD)')).toHaveValue('')
+  await expect(drawer.getByText('Enter an amount.')).toBeHidden()
+  await drawer.getByLabel('Amount (USD)').fill('5')
+  await drawer.getByLabel('Category').selectOption('Transport')
+  await drawer.getByLabel('Remark').fill('E2E bus')
+  await page.keyboard.press('Tab')
+  await drawer.getByRole('button', { name: 'Save expense' }).click()
+  await expect(drawer.getByText('Expense added: $5.00')).toBeVisible()
+  await drawer.locator('form').getByRole('button', { name: 'Close' }).click()
   await expect(drawer).toBeHidden()
   await expect(addButton).toBeFocused()
+  await expect(page.getByRole('row', { name: /E2E bus/ })).toContainText('-$5.00')
 
   const row = page.getByRole('row', { name: /E2E <b>lunch<\/b>/ })
   await expect(row).toContainText('-$12.34')
-  await expect(page.getByText('$7,154.31')).toBeVisible()
+  await expect(page.getByText('$7,149.31')).toBeVisible()
 
   await row.getByRole('button', { name: /^Edit/ }).click()
   await expect(drawer.getByLabel('Amount (USD)')).toHaveValue('12.34')
   await drawer.getByLabel('Amount (USD)').fill('20')
   await drawer.getByRole('button', { name: 'Save changes' }).click()
-  await expect(row).toContainText('-$20.00')
+  await expect(drawer.getByText('Changes saved')).toBeVisible()
+
+  // Going back to the first amount must save it again
+  await drawer.getByLabel('Amount (USD)').fill('12.34')
+  await drawer.getByRole('button', { name: 'Save changes' }).click()
+  await expect(drawer.getByText('Changes saved')).toBeVisible()
+  await page.keyboard.press('Escape')
   await expect(drawer).toBeHidden()
+  await expect(row).toContainText('-$12.34')
 
   await row.getByRole('button', { name: /^Delete/ }).click()
   const confirm = page.getByRole('alertdialog')
@@ -38,7 +58,27 @@ test('adds, edits and deletes an expense', async ({ page }) => {
   await row.getByRole('button', { name: /^Delete/ }).click()
   await confirm.getByRole('button', { name: 'Delete' }).click()
   await expect(row).toBeHidden()
-  await expect(page.getByText('$7,166.65')).toBeVisible()
+  await expect(page.getByText('$7,161.65')).toBeVisible()
+})
+
+test('shows that a record is being saved', async ({ page }) => {
+  await signIn(page, '/expenses?add')
+  const drawer = page.getByRole('dialog', { name: 'Add expense' })
+  await drawer.getByLabel('Amount (USD)').fill('3')
+  await drawer.getByLabel('Category').selectOption('Food')
+  // Holds the simulated response until the loading state was checked
+  await page.clock.install()
+  await page.clock.pauseAt(new Date(Date.now() + 60_000))
+  await drawer.getByRole('button', { name: 'Save expense' }).click()
+  const save = drawer.getByRole('button', { name: 'Save expense' })
+  await expect(save).toBeDisabled()
+  await expect(save).toHaveAttribute('aria-busy', 'true')
+  await expect(drawer.getByLabel('Amount (USD)')).toBeDisabled()
+  await expect(page.locator('table')).toHaveAttribute('aria-busy', 'true')
+
+  await page.clock.runFor(1000)
+  await expect(drawer.getByText('Expense added: $3.00')).toBeVisible()
+  await expect(page.locator('table')).toHaveAttribute('aria-busy', 'false')
 })
 
 test('filters, sorts and pages the table', async ({ page }) => {

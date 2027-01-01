@@ -35,6 +35,11 @@ const variants = {
     class="inline-flex min-h-10 items-center justify-center gap-2 border px-4 font-semibold hover:brightness-94 disabled:cursor-default disabled:opacity-50"
     :class="[variants[variant], pill ? 'rounded-full' : 'rounded-lg']"
   >
+    <span
+      v-if="loading"
+      class="size-4 shrink-0 animate-spin rounded-full border-2 border-current/30 border-t-current motion-reduce:animate-[spin_2s_linear_infinite]"
+      aria-hidden="true"
+    />
     <slot />
   </component>
 </template>

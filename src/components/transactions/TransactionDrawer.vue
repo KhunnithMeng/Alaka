@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import FormDrawer from '@/components/ui/FormDrawer.vue'
-import { useProgress } from '@/composables/useProgress'
+import { useToast } from '@/composables/useToast'
 import { transactionKinds } from '@/config/transactionKinds'
 import { useFinanceStore } from '@/stores/finance'
 import type { Kind, Transaction, TransactionInput } from '@/types'
@@ -9,27 +9,29 @@ import TransactionForm from './TransactionForm.vue'
 
 const props = defineProps<{ kind: Kind; transaction?: Transaction }>()
 const open = defineModel<boolean>('open', { required: true })
+/** True while a record is being saved */
+const saving = defineModel<boolean>('saving', { required: true })
 
 const finance = useFinanceStore()
-const { runWithProgress } = useProgress()
+const { showToast } = useToast()
 
 const config = computed(() => transactionKinds[props.kind])
 const noun = computed(() => config.value.noun.toLowerCase())
 const isEditing = computed(() => props.transaction !== undefined)
 
+/** The panel stays open, so several records can be entered in a row. */
 async function save(input: TransactionInput) {
   const id = props.transaction?.id
-  if (id === undefined) {
-    await runWithProgress(
-      { working: `Adding ${noun.value}`, done: `${config.value.noun} added` },
-      () => finance.addTransaction(input),
-    )
-  } else {
-    await runWithProgress({ working: 'Saving changes', done: 'Changes saved' }, () =>
-      finance.updateTransaction(id, input),
-    )
+  saving.value = true
+  try {
+    await (id === undefined ? finance.addTransaction(input) : finance.updateTransaction(id, input))
+  } catch (error) {
+    // The form shows the error, unless it was closed in the meantime
+    if (!open.value) showToast(`Could not save the ${noun.value}. Please try again.`)
+    throw error
+  } finally {
+    saving.value = false
   }
-  open.value = false
 }
 </script>
 
@@ -38,17 +40,16 @@ async function save(input: TransactionInput) {
     v-model:open="open"
     :icon="config.icon"
     :title="`${isEditing ? 'Edit' : 'Add'} ${noun}`"
-    :description="
-      isEditing ? `Update the details of this ${noun} record.` : config.addDescription
-    "
+    :description="isEditing ? `Update the details of this ${noun} record.` : config.addDescription"
   >
     <TransactionForm
       :kind="kind"
       :categories="finance.categoriesByKind[kind]"
       :transaction="transaction"
+      :noun="config.noun"
       :submit-label="isEditing ? 'Save changes' : `Save ${noun}`"
       :save="save"
-      @cancel="open = false"
+      @close="open = false"
     />
   </FormDrawer>
 </template>
