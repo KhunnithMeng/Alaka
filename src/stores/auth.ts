@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { authService } from '@/services'
-import type { SignInPayload, SignUpPayload, User } from '@/types'
+import type { PasswordChange, ProfileInput, SignInPayload, SignUpPayload, User } from '@/types'
 import { useFinanceStore } from './finance'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -26,11 +26,41 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = await authService.signUp(payload)
   }
 
-  async function signOut() {
-    await authService.signOut()
+  function clear() {
     user.value = null
     useFinanceStore().clear()
   }
 
-  return { user, isAuthenticated, restore, signIn, signUp, signOut }
+  async function signOut() {
+    await authService.signOut()
+    clear()
+  }
+
+  async function updateProfile(input: ProfileInput) {
+    user.value = await authService.updateProfile(input)
+  }
+
+  async function updatePhoto(imageUrl: string | null) {
+    user.value = await authService.updatePhoto(imageUrl)
+  }
+
+  const changePassword = (change: PasswordChange) => authService.changePassword(change)
+
+  async function deleteAccount() {
+    await authService.deleteAccount()
+    clear()
+  }
+
+  return {
+    user,
+    isAuthenticated,
+    restore,
+    signIn,
+    signUp,
+    signOut,
+    updateProfile,
+    updatePhoto,
+    changePassword,
+    deleteAccount,
+  }
 })

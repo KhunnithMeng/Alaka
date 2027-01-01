@@ -9,7 +9,7 @@ const {
   pill = false,
   to,
 } = defineProps<{
-  variant?: 'primary' | 'secondary' | 'danger'
+  variant?: 'primary' | 'secondary' | 'danger' | 'danger-outline'
   type?: 'button' | 'submit'
   loading?: boolean
   disabled?: boolean
@@ -22,6 +22,7 @@ const variants = {
   primary: 'border-transparent bg-primary text-white',
   secondary: 'border-line bg-surface text-ink',
   danger: 'border-transparent bg-[#c53a3a] text-white',
+  'danger-outline': 'border-expense bg-surface text-expense',
 }
 </script>
 
