@@ -1,0 +1,79 @@
+import type { Transaction } from '@/types'
+import { countCalendarUnits, type DateUnit } from './date'
+import { parseMoney } from './money'
+
+export type Period = 'all' | DateUnit
+
+export interface TransactionFilters {
+  from: string
+  to: string
+  categoryId: string
+  remark: string
+  /** As typed. Matches the exact amount. */
+  amount: string
+}
+
+export interface TransactionSort {
+  key: 'date' | 'amountCents'
+  direction: 'asc' | 'desc'
+}
+
+export const emptyFilters = (): TransactionFilters => ({
+  from: '',
+  to: '',
+  categoryId: '',
+  remark: '',
+  amount: '',
+})
+
+export const sumCents = (items: readonly Transaction[]) =>
+  items.reduce((sum, item) => sum + item.amountCents, 0)
+
+export function filterTransactions(items: readonly Transaction[], filters: TransactionFilters) {
+  const remark = filters.remark.trim().toLowerCase()
+  const hasAmount = filters.amount.trim() !== ''
+  const amountCents = parseMoney(filters.amount)
+  return items.filter(
+    (item) =>
+      (!filters.from || item.date >= filters.from) &&
+      (!filters.to || item.date <= filters.to) &&
+      (!filters.categoryId || item.categoryId === filters.categoryId) &&
+      (!remark || item.remark.toLowerCase().includes(remark)) &&
+      (!hasAmount || item.amountCents === amountCents),
+  )
+}
+
+export function sortTransactions(items: readonly Transaction[], sort: TransactionSort) {
+  const order = sort.direction === 'asc' ? 1 : -1
+  return [...items].sort((a, b) => {
+    const [x, y] = [a[sort.key], b[sort.key]]
+    return x === y ? 0 : x > y ? order : -order
+  })
+}
+
+/** Records in the day, month or year that contains today. */
+export function inCurrentPeriod(items: readonly Transaction[], period: Period, today: string) {
+  if (period === 'all') return [...items]
+  const prefix = today.slice(0, { day: 10, month: 7, year: 4 }[period])
+  return items.filter((item) => item.date.startsWith(prefix))
+}
+
+/** Total divided by all calendar units from the first record through today. */
+export function averageCents(items: readonly Transaction[], unit: DateUnit, today: string) {
+  if (items.length === 0) return 0
+  const first = items.reduce((min, item) => (item.date < min ? item.date : min), today)
+  return Math.round(sumCents(items) / countCalendarUnits(first, today, unit))
+}
+
+/** The category with the highest total, or null without records. */
+export function topCategory(items: readonly Transaction[]) {
+  const totals = new Map<string, number>()
+  for (const item of items) {
+    totals.set(item.categoryId, (totals.get(item.categoryId) ?? 0) + item.amountCents)
+  }
+  let top: { categoryId: string; totalCents: number } | null = null
+  for (const [categoryId, totalCents] of totals) {
+    if (!top || totalCents > top.totalCents) top = { categoryId, totalCents }
+  }
+  return top
+}
