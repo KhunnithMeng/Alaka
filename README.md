@@ -13,7 +13,7 @@ and changes to records last only until the page is reloaded.
 | `src/views` | One component per route |
 | `src/layouts` | Page frames: signed in (`AppLayout`) and signed out (`AuthLayout`) |
 | `src/components/ui` | Reusable building blocks with no business logic |
-| `src/components/layout`, `auth`, `transactions`, `categories` | Components for one area of the app |
+| `src/components/layout`, `auth`, `transactions`, `categories`, `dashboard` | Components for one area of the app |
 | `src/composables` | Reusable stateful logic (`useForm`, `useToast`, `useTheme`) |
 | `src/stores` | Shared state (Pinia) |
 | `src/services` | Async data access; swap the mocks for an API in `index.ts` |

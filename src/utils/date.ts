@@ -22,6 +22,19 @@ export const formatWeekday = (date: string) => weekdayFormat.format(toUtc(date))
 /** "2026-12-30" -> "December 2026" */
 export const formatMonth = (date: string) => monthFormat.format(toUtc(date))
 
+// en-GB shortens September to "Sept", so month names come from en-US
+const shortMonthFormat = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
+
+/** "2026-12" or "2026-12-30" -> "Dec" */
+export const formatShortMonth = (date: string) =>
+  shortMonthFormat.format(toUtc(`${date.slice(0, 7)}-01`))
+
+/** "2026-12-30" -> "2026-12" */
+export const monthOf = (date: string) => date.slice(0, 7)
+
+/** Moves a YYYY-MM month: "2026-12" + 1 = "2027-01" */
+export const shiftMonth = (month: string, by: number) => monthOf(addMonths(`${month}-01`, by))
+
 export function addDays(date: string, days: number) {
   const result = toUtc(date)
   result.setUTCDate(result.getUTCDate() + days)

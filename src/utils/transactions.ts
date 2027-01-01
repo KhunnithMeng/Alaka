@@ -51,6 +51,10 @@ export function sortTransactions(items: readonly Transaction[], sort: Transactio
   })
 }
 
+/** Records in a YYYY-MM month. */
+export const inMonth = (items: readonly Transaction[], month: string) =>
+  items.filter((item) => item.date.startsWith(month))
+
 /** Records in the day, month or year that contains today. */
 export function inCurrentPeriod(items: readonly Transaction[], period: Period, today: string) {
   if (period === 'all') return [...items]
