@@ -60,3 +60,21 @@ test('charts cash flow and spending for the month', async ({ page }) => {
   await page.goto('/?month=2026-01')
   await expect(page.getByText('No spending in this month.')).toBeVisible()
 })
+
+test('lists the highest and the latest records of the month', async ({ page }) => {
+  await signIn(page, '/')
+  const expenses = page.getByRole('table', { name: 'Top 10 Expenses' })
+  await expect(expenses.getByRole('row')).toHaveCount(11)
+  await expect(expenses.getByRole('row').nth(1)).toContainText('-$450.00')
+
+  await page.getByRole('button', { name: 'Income', exact: true }).click()
+  const income = page.getByRole('table', { name: 'Top 10 Income' })
+  await expect(income.getByRole('row').nth(1)).toContainText('+$')
+  await expect(expenses).toBeHidden()
+
+  const recent = page.getByRole('list', { name: 'Recent transactions' }).getByRole('listitem')
+  await expect(recent).toHaveCount(8)
+  await expect(recent.first()).toContainText('30 Dec 2026')
+  await page.getByRole('link', { name: 'View all' }).click()
+  await expect(page.getByRole('heading', { name: 'Expenses', level: 1 })).toBeVisible()
+})
