@@ -26,6 +26,8 @@ const categoryIcons = {
 } as const
 
 export const icons = {
+  arrowDown: 'M12 5v14M6 13l6 6 6-6',
+  arrowUp: 'M12 19V5M6 11l6-6 6 6',
   average: 'M5 20v-6M12 20V5M19 20v-9',
   calendar: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4',
   check: 'M5 13l4 4L19 7',
@@ -42,6 +44,7 @@ export const icons = {
   receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
   sliders: 'M4 7h16M7 12h10M10 17h4',
   tag: 'M4 4h7l9 9-7 7-9-9zM8 8h.01',
+  target: 'M12 3a9 9 0 109 9M12 8a4 4 0 104 4M12 12l8-8',
   trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',
   trend: 'M4 4v16h16M7 15l4-5 3 3 5-6',
   user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c0-7 16-7 16 0',
