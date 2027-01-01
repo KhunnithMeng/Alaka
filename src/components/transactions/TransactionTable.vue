@@ -23,6 +23,8 @@ const props = defineProps<{
   transactions: readonly Transaction[]
   categoriesById: ReadonlyMap<string, Category>
   filters: TransactionFilters
+  /** A record is being saved */
+  loading?: boolean
 }>()
 defineEmits<{ edit: [transaction: Transaction]; delete: [transaction: Transaction] }>()
 
@@ -51,10 +53,18 @@ const describe = (row: Transaction) =>
 </script>
 
 <template>
-  <DataTable v-model:sort="sort" :columns="columns" :rows="pageRows" :empty-text="emptyText">
+  <DataTable
+    v-model:sort="sort"
+    :columns="columns"
+    :rows="pageRows"
+    :empty-text="emptyText"
+    :loading="loading"
+  >
     <template #cell-date="{ row }">
       <span class="whitespace-nowrap">{{ formatDate(row.date) }}</span>
-      <small class="block text-xs text-muted in-data-compact:hidden">{{ formatWeekday(row.date) }}</small>
+      <small class="block text-xs text-muted in-data-compact:hidden">{{
+        formatWeekday(row.date)
+      }}</small>
     </template>
     <template #cell-remark="{ row }">
       <strong class="line-clamp-2 max-w-80 min-w-32 wrap-anywhere" :title="row.remark">{{
@@ -65,7 +75,9 @@ const describe = (row: Transaction) =>
       <CategoryBadge v-if="categoryOf(row)" :category="categoryOf(row)!" />
     </template>
     <template #cell-amountCents="{ row }">
-      <span class="font-semibold whitespace-nowrap" :style="{ color }">{{ formatSignedAmount(row) }}</span>
+      <span class="font-semibold whitespace-nowrap" :style="{ color }">{{
+        formatSignedAmount(row)
+      }}</span>
     </template>
     <template #cell-actions="{ row }">
       <span class="whitespace-nowrap text-muted">

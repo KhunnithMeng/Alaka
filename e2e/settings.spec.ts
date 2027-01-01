@@ -18,6 +18,8 @@ test('shows and records amounts in riel', async ({ page }) => {
   await expect(drawer.getByText('Enter an amount in steps of 50 riel')).toBeVisible()
   await drawer.getByLabel('Amount (KHR)').fill('10,000')
   await drawer.getByRole('button', { name: /^(Add|Save)/ }).click()
+  await expect(drawer.getByText('Expense added: ៛10,000')).toBeVisible()
+  await page.keyboard.press('Escape')
   await expect(page.getByRole('row', { name: /Riel test/ })).toContainText('-៛10,000')
 })
 

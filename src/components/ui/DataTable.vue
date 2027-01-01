@@ -9,7 +9,13 @@ export interface TableColumn {
 
 <script setup lang="ts" generic="Row extends { id: string }, SortKey extends string">
 // Each cell is a slot named after its column: #cell-date="{ row }"
-defineProps<{ columns: readonly TableColumn[]; rows: readonly Row[]; emptyText: string }>()
+defineProps<{
+  columns: readonly TableColumn[]
+  rows: readonly Row[]
+  emptyText: string
+  /** Covers the cells with placeholders of the same size, so the table does not jump */
+  loading?: boolean
+}>()
 defineSlots<
   { [Name in `cell-${string}`]?: (props: { row: Row }) => unknown } & { footer?(): unknown }
 >()
@@ -34,7 +40,7 @@ function ariaSort(column: TableColumn) {
 <template>
   <div class="min-w-0 rounded-card bg-surface shadow-card">
     <div class="overflow-x-auto rounded-t-card">
-      <table class="w-full min-w-160 border-collapse">
+      <table class="w-full min-w-160 border-collapse" :aria-busy="loading">
         <thead class="bg-surface-head text-xs text-muted">
           <tr>
             <th
@@ -68,12 +74,14 @@ function ariaSort(column: TableColumn) {
               class="border-b border-line px-4 py-3.5"
               :class="column.align === 'right' && 'text-right'"
             >
-              <slot :name="`cell-${column.key}`" :row="row" />
+              <div :class="loading && 'skeleton'">
+                <slot :name="`cell-${column.key}`" :row="row" />
+              </div>
             </td>
           </tr>
           <tr v-if="rows.length === 0">
             <td :colspan="columns.length" class="border-b border-line p-8 text-center text-muted">
-              {{ emptyText }}
+              <div :class="loading && 'skeleton'">{{ emptyText }}</div>
             </td>
           </tr>
         </tbody>

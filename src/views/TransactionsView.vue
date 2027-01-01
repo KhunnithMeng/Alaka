@@ -33,6 +33,7 @@ const { showToast } = useToast()
 const config = computed(() => transactionKinds[kind])
 const transactions = computed(() => finance.transactionsByKind[kind])
 const filters = ref(emptyFilters())
+const isSaving = ref(false)
 const records = useTemplateRef('records')
 
 // The side panel lives in the URL (?add or ?edit=<id>), so other pages can link to it.
@@ -98,6 +99,7 @@ async function remove(transaction: Transaction) {
         :kind="kind"
         :transactions="transactions"
         :filters="filters"
+        :loading="isSaving"
         :categories-by-id="finance.categoriesById"
         @edit="router.replace({ query: { edit: $event.id } })"
         @delete="remove"
@@ -111,5 +113,10 @@ async function remove(transaction: Transaction) {
     </template>
   </FinanceDataGate>
 
-  <TransactionDrawer v-model:open="isDrawerOpen" :kind="kind" :transaction="editing" />
+  <TransactionDrawer
+    v-model:open="isDrawerOpen"
+    v-model:saving="isSaving"
+    :kind="kind"
+    :transaction="editing"
+  />
 </template>
