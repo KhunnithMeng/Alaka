@@ -1,4 +1,4 @@
-import type { Transaction } from '@/types'
+import type { Category, CategoryInput, Transaction } from '@/types'
 import { ServiceError, type FinanceService } from '../types'
 import { delay } from './delay'
 import { seedCategories, seedTransactions } from './seed'
@@ -6,6 +6,8 @@ import { seedCategories, seedTransactions } from './seed'
 // Kept in memory only: changes last until the page is reloaded.
 let transactions: Transaction[] = structuredClone(seedTransactions)
 let nextId = transactions.length + 1
+let categories: Category[] = structuredClone(seedCategories)
+let nextCategoryId = 1
 
 function assertExists(id: string) {
   if (!transactions.some((item) => item.id === id)) {
@@ -13,10 +15,37 @@ function assertExists(id: string) {
   }
 }
 
+function assertUniqueName(input: CategoryInput, ownId?: string) {
+  const name = input.name.toLowerCase()
+  const isTaken = categories.some(
+    (item) => item.id !== ownId && item.kind === input.kind && item.name.toLowerCase() === name,
+  )
+  if (isTaken) throw new ServiceError('A category with this name already exists.')
+}
+
 export const mockFinanceService: FinanceService = {
   async listCategories() {
     await delay()
-    return structuredClone(seedCategories)
+    return structuredClone(categories)
+  },
+
+  async createCategory(input) {
+    await delay()
+    assertUniqueName(input)
+    const created = { ...input, id: `category-${nextCategoryId++}` }
+    categories = [...categories, created]
+    return { ...created }
+  },
+
+  async updateCategory(id, input) {
+    await delay()
+    if (!categories.some((item) => item.id === id)) {
+      throw new ServiceError('This category no longer exists.')
+    }
+    assertUniqueName(input, id)
+    const updated = { ...input, id }
+    categories = categories.map((item) => (item.id === id ? updated : item))
+    return { ...updated }
   },
 
   async listTransactions() {

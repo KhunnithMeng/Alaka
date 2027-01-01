@@ -9,6 +9,9 @@ export interface Category {
   hue: number
 }
 
+/** What the user enters; the service assigns the id. */
+export type CategoryInput = Omit<Category, 'id'>
+
 export interface Transaction {
   id: string
   kind: Kind

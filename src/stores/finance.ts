@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { financeService } from '@/services'
-import type { Category, Kind, Transaction, TransactionInput } from '@/types'
+import type { Category, CategoryInput, Kind, Transaction, TransactionInput } from '@/types'
 import { sumCents } from '@/utils/transactions'
 
 export const useFinanceStore = defineStore('finance', () => {
@@ -42,6 +42,16 @@ export const useFinanceStore = defineStore('finance', () => {
     }
   }
 
+  async function addCategory(input: CategoryInput) {
+    const created = await financeService.createCategory(input)
+    categories.value = [...categories.value, created]
+  }
+
+  async function updateCategory(id: string, input: CategoryInput) {
+    const updated = await financeService.updateCategory(id, input)
+    categories.value = categories.value.map((item) => (item.id === id ? updated : item))
+  }
+
   async function addTransaction(input: TransactionInput) {
     const created = await financeService.createTransaction(input)
     transactions.value = [created, ...transactions.value]
@@ -74,6 +84,8 @@ export const useFinanceStore = defineStore('finance', () => {
     incomeCents,
     expenseCents,
     load,
+    addCategory,
+    updateCategory,
     addTransaction,
     updateTransaction,
     removeTransaction,

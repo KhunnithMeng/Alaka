@@ -1,5 +1,6 @@
 import type {
   Category,
+  CategoryInput,
   SignInPayload,
   SignUpPayload,
   Transaction,
@@ -17,6 +18,9 @@ export interface AuthService {
 
 export interface FinanceService {
   listCategories(): Promise<Category[]>
+  /** Names are unique within a kind, ignoring case. */
+  createCategory(input: CategoryInput): Promise<Category>
+  updateCategory(id: string, input: CategoryInput): Promise<Category>
   listTransactions(): Promise<Transaction[]>
   createTransaction(input: TransactionInput): Promise<Transaction>
   updateTransaction(id: string, input: TransactionInput): Promise<Transaction>

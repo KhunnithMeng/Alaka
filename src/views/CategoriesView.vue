@@ -3,7 +3,10 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import FinanceDataGate from '@/components/FinanceDataGate.vue'
 import CategoryCard from '@/components/categories/CategoryCard.vue'
+import CategoryDrawer from '@/components/categories/CategoryDrawer.vue'
 import CategoryKindTabs from '@/components/categories/CategoryKindTabs.vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
 import BasePagination from '@/components/ui/BasePagination.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { usePagination } from '@/composables/usePagination'
@@ -16,12 +19,25 @@ const route = useRoute()
 const router = useRouter()
 const finance = useFinanceStore()
 
-// The tab lives in the URL (?type=income), so it survives a reload and can be linked to.
+// The tab and the side panel live in the URL (?type=income, ?add, ?edit=<id>),
+// so they survive a reload and can be linked to.
 const kind = computed<Kind>({
   get: () => (route.query.type === 'income' ? 'income' : 'expense'),
   set: (value) => {
     page.value = 1
-    router.replace({ query: value === 'income' ? { type: 'income' } : {} })
+    setQuery({}, value)
+  },
+})
+
+function setQuery(panel: { add?: null; edit?: string }, type = kind.value) {
+  router.replace({ query: { ...(type === 'income' && { type }), ...panel } })
+}
+
+const editing = computed(() => categories.value.find((item) => item.id === route.query.edit))
+const isDrawerOpen = computed({
+  get: () => finance.status === 'ready' && ('add' in route.query || editing.value !== undefined),
+  set: (open) => {
+    if (!open) setQuery({})
   },
 })
 
@@ -47,7 +63,18 @@ const cards = computed(() => {
 </script>
 
 <template>
-  <PageHeader title="Categories" description="Organize how your money is grouped." />
+  <PageHeader title="Categories" description="Organize how your money is grouped.">
+    <template #actions>
+      <BaseButton
+        variant="primary"
+        :disabled="finance.status !== 'ready'"
+        @click="setQuery({ add: null })"
+      >
+        <AppIcon name="plus" />
+        Add category
+      </BaseButton>
+    </template>
+  </PageHeader>
 
   <FinanceDataGate icon="tag">
     <CategoryKindTabs v-model="kind" :counts="counts" />
@@ -59,6 +86,7 @@ const cards = computed(() => {
           :record-count="card.count"
           :total-cents="card.totalCents"
           :share-text="card.shareText"
+          @edit="setQuery({ edit: card.category.id })"
         />
       </li>
     </ul>
@@ -77,4 +105,12 @@ const cards = computed(() => {
       <div class="h-80 rounded-card bg-surface" />
     </template>
   </FinanceDataGate>
+
+  <!-- New categories go last, so show the page they land on -->
+  <CategoryDrawer
+    v-model:open="isDrawerOpen"
+    :kind="kind"
+    :category="editing"
+    @added="page = pageCount"
+  />
 </template>
