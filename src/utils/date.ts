@@ -32,6 +32,11 @@ export const formatMonth = (date: string) => monthFormat.format(toUtc(date))
 // en-GB shortens September to "Sept", so month names come from en-US
 const shortMonthFormat = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
 
+const monthNameFormat = formatter({ month: 'long' })
+
+/** "2026-12" -> "December" */
+export const formatMonthName = (month: string) => monthNameFormat.format(toUtc(`${month}-01`))
+
 /** "2026-12" or "2026-12-30" -> "Dec" */
 export const formatShortMonth = (date: string) =>
   shortMonthFormat.format(toUtc(`${date.slice(0, 7)}-01`))
