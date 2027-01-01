@@ -13,7 +13,7 @@ const isVisible = ref(false)
     <template #suffix>
       <button
         type="button"
-        class="text-[13px] font-semibold text-link"
+        class="min-h-8 text-[13px] font-semibold text-link"
         aria-label="Show password"
         :aria-pressed="isVisible"
         @click="isVisible = !isVisible"

@@ -84,7 +84,7 @@ function toggle(year: string) {
             <th scope="row" class="text-left">
               <button
                 type="button"
-                class="inline-flex items-center gap-2 text-[15px] font-bold"
+                class="inline-flex min-h-6 items-center gap-2 text-[15px] font-bold"
                 :aria-expanded="openYears.has(item.year)"
                 @click="toggle(item.year)"
               >

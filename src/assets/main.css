@@ -9,6 +9,16 @@
   }
 }
 
+/* Inter has no riel sign, and the device's own is much smaller than the digits next to it */
+@font-face {
+  font-family: 'Riel Sign';
+  src:
+    local('Leelawadee UI'), local('Khmer UI'), local('Noto Sans Khmer'), local('Khmer Sangam MN'),
+    local('Khmer MN');
+  unicode-range: U+17DB;
+  size-adjust: 120%;
+}
+
 /* Values that change with the theme. Components use the utilities mapped in @theme below. */
 :root {
   color-scheme: light;
@@ -20,8 +30,10 @@
   --line: #c8d1cc;
   --link: #176b4a;
   --sidebar: #173d35;
-  --income: #198754;
-  --expense: #dc4545;
+  /* A little darker than in the design, so small text is easy to read on every background */
+  --income: #11663e;
+  --expense: #ae2828;
+  --chart-income: #198754;
   /* Same in both themes: the lighter dark-theme red is too close to green for color-blind readers */
   --chart-expense: #dc4545;
   --net: #7c5ce0;
@@ -39,6 +51,7 @@
     --link: #6fd6a0;
     --sidebar: #0d2b22;
     --income: #4cc38a;
+    --chart-income: #4cc38a;
     --expense: #ff7b7b;
   }
 }
@@ -66,12 +79,13 @@
   --color-sidebar: var(--sidebar);
   --color-income: var(--income);
   --color-expense: var(--expense);
+  --color-chart-income: var(--chart-income);
   --color-chart-expense: var(--chart-expense);
   --color-net: var(--net);
 }
 
 @theme {
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-sans: 'Riel Sign', 'Inter Variable', system-ui, sans-serif;
 
   /* The same in both themes */
   --color-primary: #176b4a;
@@ -81,7 +95,7 @@
   --color-sidebar-text: #cfdcd7;
   --color-sidebar-caption: #a9c4b9;
   --color-sidebar-positive: #6fd6a0;
-  --color-sidebar-negative: #ff8d8d;
+  --color-sidebar-negative: #ff9f9f;
 
   --radius-card: 14px;
   --shadow-card: 0 1px 3px rgb(23 61 53 / 0.08);

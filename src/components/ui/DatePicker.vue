@@ -16,6 +16,8 @@ const props = defineProps<{
   error?: string
   required?: boolean
   pill?: boolean
+  /** Push the content below down instead of covering it. For small windows, which would cut it off. */
+  inline?: boolean
 }>()
 
 /** YYYY-MM-DD, or an empty string */
@@ -111,7 +113,8 @@ function handleKeydown(event: KeyboardEvent) {
       v-if="isOpen"
       role="dialog"
       :aria-label="`Choose ${label.toLowerCase()}`"
-      class="absolute top-full left-0 z-5 mt-2 w-71 max-w-full min-w-65 rounded-[18px] border border-line bg-surface p-3 shadow-popover"
+      class="mt-2 w-71 max-w-full min-w-65 rounded-[18px] border border-line bg-surface p-3 shadow-popover"
+      :class="!inline && 'absolute top-full left-0 z-5'"
     >
       <div class="mb-2 flex items-center justify-between">
         <IconButton

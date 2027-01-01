@@ -34,7 +34,7 @@ const rows = computed(() =>
     :description="`Latest in ${formatMonth(`${month}-01`)}`"
   >
     <template #action>
-      <RouterLink :to="{ name: 'expenses' }" class="font-semibold text-link underline">
+      <RouterLink :to="{ name: 'expenses' }" class="py-1 font-semibold text-link underline">
         View all
       </RouterLink>
     </template>

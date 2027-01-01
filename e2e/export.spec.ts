@@ -34,8 +34,14 @@ test('exports chosen records from the profile menu', async ({ page }) => {
   await expect(dialog.getByText('35 records will be exported.')).toBeVisible()
   await dialog.getByLabel('What to export').selectOption('Income only')
   await dialog.getByLabel('Period').selectOption('Custom dates')
-  await dialog.getByLabel('From').fill('2026-01-01')
-  await dialog.getByLabel('To', { exact: true }).fill('2026-01-31')
+  // January 1 to 28, with the keyboard
+  for (const label of [/^From:/, /^To:/]) {
+    await dialog.getByRole('button', { name: label }).click()
+    await expect(dialog.locator('[tabindex="0"]')).toBeFocused()
+    for (let month = 0; month < 11; month++) await page.keyboard.press('PageUp')
+    await page.keyboard.press('Enter')
+  }
+  await expect(dialog.getByRole('button', { name: 'To: 28 Jan 2026' })).toBeFocused()
   await expect(dialog.getByText('Nothing to export. Try another period.')).toBeVisible()
   await expect(dialog.getByRole('button', { name: 'Download CSV' })).toBeDisabled()
   await dialog.getByLabel('Period').selectOption('All time')
