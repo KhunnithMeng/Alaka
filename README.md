@@ -21,6 +21,11 @@ and changes to records last only until the page is reloaded.
 
 Money is stored as integer cents. Theme colors and breakpoints are in `src/assets/main.css`.
 
+## Backend
+
+The API for the planned Laravel backend is described in [docs/api](docs/api/backend-guide.md):
+the [contract](docs/api/openapi.yaml) and a [guide](docs/api/backend-guide.md) to building it.
+
 ## Recommended IDE Setup
 
 [VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
