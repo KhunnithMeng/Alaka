@@ -48,6 +48,24 @@ export const mockFinanceService: FinanceService = {
     return { ...updated }
   },
 
+  async deleteCategory(id, moveRecordsToId) {
+    await delay()
+    const category = categories.find((item) => item.id === id)
+    if (!category) throw new ServiceError('This category no longer exists.')
+
+    const others = categories.filter((item) => item.kind === category.kind && item.id !== id)
+    if (others.length === 0) throw new ServiceError('Keep at least one category.')
+
+    if (transactions.some((item) => item.categoryId === id)) {
+      const target = others.find((item) => item.id === moveRecordsToId)
+      if (!target) throw new ServiceError('Choose a category to move the records to.')
+      transactions = transactions.map((item) =>
+        item.categoryId === id ? { ...item, categoryId: target.id } : item,
+      )
+    }
+    categories = categories.filter((item) => item.id !== id)
+  },
+
   async listTransactions() {
     await delay()
     return structuredClone(transactions)

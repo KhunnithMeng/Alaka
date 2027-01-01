@@ -29,6 +29,40 @@ describe('categories in the finance store', () => {
     expect(records).toHaveLength(6)
   })
 
+  it('moves records before deleting, so totals do not change', async () => {
+    const finance = useFinanceStore()
+    await finance.load()
+    const before = finance.expenseCents
+    await expect(finance.removeCategory('expense-health')).rejects.toThrow('Choose a category')
+    await expect(finance.removeCategory('expense-health', 'income-gift')).rejects.toThrow(
+      'Choose a category',
+    )
+    expect(finance.categoriesById.has('expense-health')).toBe(true)
+
+    await finance.removeCategory('expense-health', 'expense-shopping')
+    expect(finance.categoriesById.has('expense-health')).toBe(false)
+    expect(finance.expenseCents).toBe(before)
+    const shopping = finance.transactionsByKind.expense.filter(
+      (item) => item.categoryId === 'expense-shopping',
+    )
+    expect(shopping).toHaveLength(6)
+
+    // The service agrees after a fresh load
+    finance.clear()
+    await finance.load()
+    expect(finance.expenseCents).toBe(before)
+    expect(finance.transactions.some((item) => item.categoryId === 'expense-health')).toBe(false)
+  })
+
+  it('keeps at least one category per type', async () => {
+    const finance = useFinanceStore()
+    await finance.load()
+    const [last, ...others] = finance.categoriesByKind.income
+    for (const category of others) await finance.removeCategory(category.id, last!.id)
+    await expect(finance.removeCategory(last!.id)).rejects.toThrow('Keep at least one category.')
+    expect(finance.categoriesByKind.income).toHaveLength(1)
+  }, 10_000)
+
   it('keeps names unique within a type only', async () => {
     const finance = useFinanceStore()
     await finance.load()

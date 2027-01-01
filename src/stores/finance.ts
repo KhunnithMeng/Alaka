@@ -52,6 +52,16 @@ export const useFinanceStore = defineStore('finance', () => {
     categories.value = categories.value.map((item) => (item.id === id ? updated : item))
   }
 
+  async function removeCategory(id: string, moveRecordsToId?: string) {
+    await financeService.deleteCategory(id, moveRecordsToId)
+    if (moveRecordsToId !== undefined) {
+      transactions.value = transactions.value.map((item) =>
+        item.categoryId === id ? { ...item, categoryId: moveRecordsToId } : item,
+      )
+    }
+    categories.value = categories.value.filter((item) => item.id !== id)
+  }
+
   async function addTransaction(input: TransactionInput) {
     const created = await financeService.createTransaction(input)
     transactions.value = [created, ...transactions.value]
@@ -86,6 +96,7 @@ export const useFinanceStore = defineStore('finance', () => {
     load,
     addCategory,
     updateCategory,
+    removeCategory,
     addTransaction,
     updateTransaction,
     removeTransaction,
