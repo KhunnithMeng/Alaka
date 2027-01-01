@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import PanelCard from '@/components/ui/PanelCard.vue'
 import { categoryIcon } from '@/components/ui/icons'
 import type { Category, Transaction } from '@/types'
 import { formatMonth } from '@/utils/date'
 import { formatMoney } from '@/utils/money'
 import { inMonth, rankCategories, sumCents } from '@/utils/transactions'
-import DashboardPanel from './DashboardPanel.vue'
 
 const props = defineProps<{
   /** YYYY-MM */
@@ -47,7 +47,7 @@ const activeId = ref<string | null>(null)
 </script>
 
 <template>
-  <DashboardPanel icon="tag" title="Spending by Category" :description="formatMonth(`${month}-01`)">
+  <PanelCard icon="tag" title="Spending by Category" :description="formatMonth(`${month}-01`)">
     <p v-if="slices.length === 0" class="m-auto p-6 text-muted">No spending in this month.</p>
     <div
       v-else
@@ -95,5 +95,5 @@ const activeId = ref<string | null>(null)
         </li>
       </ul>
     </div>
-  </DashboardPanel>
+  </PanelCard>
 </template>

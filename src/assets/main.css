@@ -17,6 +17,7 @@
   --expense: #dc4545;
   /* Same in both themes: the lighter dark-theme red is too close to green for color-blind readers */
   --chart-expense: #dc4545;
+  --net: #7c5ce0;
 }
 
 :root[data-theme='dark'] {
@@ -45,6 +46,7 @@
   --color-income: var(--income);
   --color-expense: var(--expense);
   --color-chart-expense: var(--chart-expense);
+  --color-net: var(--net);
 }
 
 @theme {

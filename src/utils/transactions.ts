@@ -109,3 +109,35 @@ export function rankCategories(items: readonly Transaction[]) {
     }))
     .sort((a, b) => b.totalCents - a.totalCents)
 }
+
+export interface CategoryChange {
+  categoryId: string
+  totalCents: number
+  previousCents: number
+  /** Records in the current period */
+  count: number
+  /** Share of the current total, from 0 to 1 */
+  share: number
+}
+
+/** Every category with records in either period, highest current total first. */
+export function compareCategories(
+  current: readonly Transaction[],
+  previous: readonly Transaction[],
+): CategoryChange[] {
+  const now = summarizeByCategory(current)
+  const before = summarizeByCategory(previous)
+  const sum = sumCents(current)
+  return [...new Set([...now.keys(), ...before.keys()])]
+    .map((categoryId) => {
+      const { totalCents, count } = now.get(categoryId) ?? { totalCents: 0, count: 0 }
+      return {
+        categoryId,
+        totalCents,
+        count,
+        previousCents: before.get(categoryId)?.totalCents ?? 0,
+        share: sum === 0 ? 0 : totalCents / sum,
+      }
+    })
+    .sort((a, b) => b.totalCents - a.totalCents)
+}
