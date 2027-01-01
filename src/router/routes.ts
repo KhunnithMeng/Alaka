@@ -14,6 +14,7 @@ declare module 'vue-router' {
 const PlaceholderView = () => import('@/views/PlaceholderView.vue')
 const CategoriesView = () => import('@/views/CategoriesView.vue')
 const DashboardView = () => import('@/views/DashboardView.vue')
+const ReportView = () => import('@/views/ReportView.vue')
 const TransactionsView = () => import('@/views/TransactionsView.vue')
 
 export const routes: RouteRecordRaw[] = [
@@ -72,8 +73,8 @@ export const routes: RouteRecordRaw[] = [
       {
         path: 'report',
         name: 'report',
-        component: PlaceholderView,
-        meta: { title: 'Report', description: 'Compare income, expenses and savings.' },
+        component: ReportView,
+        meta: { title: 'Report' },
       },
       {
         path: 'profile',

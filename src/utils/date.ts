@@ -15,6 +15,13 @@ const monthFormat = formatter({ month: 'long', year: 'numeric' })
 export const toDateString = (now: Date) =>
   `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 
+/** Whether a text is a real YYYY-MM-DD date. "2026-02-30" is not. */
+export function isDate(text: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false
+  const date = toUtc(text)
+  return !Number.isNaN(date.getTime()) && fromUtc(date) === text
+}
+
 /** "2026-12-30" -> "30 Dec 2026" */
 export const formatDate = (date: string) => dateFormat.format(toUtc(date))
 /** "2026-12-30" -> "Wednesday" */

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import KindBadge from '@/components/KindBadge.vue'
 import CategoryTile from '@/components/categories/CategoryTile.vue'
 import { transactionKinds } from '@/config/transactionKinds'
 import type { Category, Transaction } from '@/types'
@@ -21,7 +22,7 @@ const rows = computed(() =>
     .map((item) => {
       const category = props.categoriesById.get(item.categoryId)
       const { noun, color } = transactionKinds[item.kind]
-      return { ...item, category, noun, color, title: item.remark || category?.name || noun }
+      return { ...item, category, color, title: item.remark || category?.name || noun }
     }),
 )
 </script>
@@ -54,12 +55,7 @@ const rows = computed(() =>
           <small class="block text-xs text-muted">{{ formatDate(row.date) }}</small>
           <b class="block truncate" :title="row.title">{{ row.title }}</b>
         </div>
-        <span
-          class="justify-self-start rounded-full bg-[color-mix(in_srgb,currentColor_13%,var(--surface))] px-2.5 py-0.5 text-xs font-semibold @max-[420px]:hidden"
-          :style="{ color: row.color }"
-        >
-          {{ row.noun }}
-        </span>
+        <KindBadge class="justify-self-start @max-[420px]:hidden" :kind="row.kind" />
         <span class="truncate text-[13px] text-muted @max-[420px]:hidden">
           {{ row.category?.name }}
         </span>

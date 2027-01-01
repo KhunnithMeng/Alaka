@@ -14,5 +14,7 @@ describe('percentChange', () => {
     expect(percentChange(199500, 150000)).toBeCloseTo(33)
     expect(percentChange(50, 100)).toBe(-50)
     expect(percentChange(100, 0)).toBeNull()
+    // Going from a loss to a profit is a rise
+    expect(percentChange(100, -100)).toBe(200)
   })
 })
