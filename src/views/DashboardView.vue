@@ -4,7 +4,9 @@ import { useRoute, useRouter } from 'vue-router'
 import FinanceDataGate from '@/components/FinanceDataGate.vue'
 import CashFlowPanel from '@/components/dashboard/CashFlowPanel.vue'
 import MonthSummary from '@/components/dashboard/MonthSummary.vue'
+import RecentPanel from '@/components/dashboard/RecentPanel.vue'
 import SpendingPanel from '@/components/dashboard/SpendingPanel.vue'
+import TopTenPanel from '@/components/dashboard/TopTenPanel.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import MonthPicker from '@/components/ui/MonthPicker.vue'
@@ -78,6 +80,18 @@ const month = computed({
         <SpendingPanel
           :month="month"
           :expenses="finance.transactionsByKind.expense"
+          :categories-by-id="finance.categoriesById"
+        />
+      </div>
+      <div class="grid gap-4 xl:grid-cols-2">
+        <TopTenPanel
+          :month="month"
+          :transactions-by-kind="finance.transactionsByKind"
+          :categories-by-id="finance.categoriesById"
+        />
+        <RecentPanel
+          :month="month"
+          :transactions="finance.transactions"
           :categories-by-id="finance.categoriesById"
         />
       </div>

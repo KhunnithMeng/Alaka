@@ -1,6 +1,6 @@
 import type { Transaction } from '@/types'
 import { countCalendarUnits, type DateUnit } from './date'
-import { parseMoney } from './money'
+import { formatMoney, parseMoney } from './money'
 
 export type Period = 'all' | DateUnit
 
@@ -28,6 +28,10 @@ export const emptyFilters = (): TransactionFilters => ({
 
 export const sumCents = (items: readonly Transaction[]) =>
   items.reduce((sum, item) => sum + item.amountCents, 0)
+
+/** "+$80.00" for income, "-$4.50" for an expense */
+export const formatSignedAmount = (item: Transaction) =>
+  (item.kind === 'income' ? '+' : '-') + formatMoney(item.amountCents)
 
 export function filterTransactions(items: readonly Transaction[], filters: TransactionFilters) {
   const remark = filters.remark.trim().toLowerCase()

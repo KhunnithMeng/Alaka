@@ -11,6 +11,7 @@ import { formatDate, formatWeekday } from '@/utils/date'
 import { formatMoney } from '@/utils/money'
 import {
   filterTransactions,
+  formatSignedAmount,
   sortTransactions,
   sumCents,
   type TransactionFilters,
@@ -45,8 +46,6 @@ const emptyText = computed(() =>
 
 const color = computed(() => transactionKinds[props.kind].color)
 const categoryOf = (row: Transaction) => props.categoriesById.get(row.categoryId)
-const signedAmount = (row: Transaction) =>
-  (props.kind === 'income' ? '+' : '-') + formatMoney(row.amountCents)
 const describe = (row: Transaction) =>
   `${row.remark || categoryOf(row)?.name || 'record'}, ${formatDate(row.date)}`
 </script>
@@ -66,7 +65,7 @@ const describe = (row: Transaction) =>
       <CategoryBadge v-if="categoryOf(row)" :category="categoryOf(row)!" />
     </template>
     <template #cell-amountCents="{ row }">
-      <span class="font-semibold whitespace-nowrap" :style="{ color }">{{ signedAmount(row) }}</span>
+      <span class="font-semibold whitespace-nowrap" :style="{ color }">{{ formatSignedAmount(row) }}</span>
     </template>
     <template #cell-actions="{ row }">
       <span class="whitespace-nowrap text-muted">
