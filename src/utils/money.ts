@@ -59,3 +59,10 @@ export function parseMoney(text: string) {
   if (!match || !(match[1] || match[2])) return null
   return Number(match[1] || 0) * 100 + Number((match[2] ?? '').padEnd(2, '0'))
 }
+
+/** Like parseMoney, but "-50" is also an amount. */
+export function parseSignedMoney(text: string) {
+  const [, minus, amount = ''] = /^\s*(-?)(.*)$/.exec(text) ?? []
+  const cents = parseMoney(amount)
+  return minus && cents ? -cents : cents
+}

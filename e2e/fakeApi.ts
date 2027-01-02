@@ -25,6 +25,7 @@ const DEFAULT_SETTINGS = {
   dailyReminder: false,
   weeklySummary: true,
   securityAlerts: true,
+  startingBalanceCents: 0,
 }
 
 /**

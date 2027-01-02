@@ -605,6 +605,14 @@ components:
         dailyReminder: { type: boolean }
         weeklySummary: { type: boolean }
         securityAlerts: { type: boolean }
+        startingBalanceCents:
+          type: integer
+          format: int64
+          minimum: -99999999999
+          maximum: 99999999999
+          description: |
+            US cents. The money from before the first record, negative for a debt. The total balance
+            is this plus income minus expenses.
 
     Settings:
       allOf:
@@ -619,6 +627,7 @@ components:
             - dailyReminder
             - weeklySummary
             - securityAlerts
+            - startingBalanceCents
 
     Error:
       type: object
@@ -727,6 +736,7 @@ components:
               dailyReminder: false
               weeklySummary: true
               securityAlerts: true
+              startingBalanceCents: 0
     Unauthenticated:
       description: Not signed in, or the session has ended.
       content:

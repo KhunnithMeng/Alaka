@@ -162,6 +162,7 @@ One row per user. `user_id` is the primary key.
 | daily_reminder | `dailyReminder` | boolean | `false` |
 | weekly_summary | `weeklySummary` | boolean | `true` |
 | security_alerts | `securityAlerts` | boolean | `true` |
+| starting_balance_cents | `startingBalanceCents` | whole US cents, may be negative | `0` |
 
 ### Default categories
 
@@ -301,6 +302,9 @@ total endpoints. That also changes the app, so plan it as its own step.
 
 - `PATCH /api/settings` changes only the fields that were sent, and returns all of them.
 - Changing `currency` changes no transaction.
+- `startingBalanceCents` is the money someone had before their first record. The app adds it to the
+  total balance only, because it is not income. People type what they have now, and the app works
+  out the starting balance.
 - The three notification settings are only saved for now. Sending needs decisions first, see
   [Open decisions](#14-open-decisions).
 

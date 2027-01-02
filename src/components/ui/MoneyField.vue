@@ -4,11 +4,12 @@ import { currencies } from '@/config/currencies'
 import FormField from './FormField.vue'
 
 defineOptions({ inheritAttrs: false })
-defineProps<{ label: string; error?: string; required?: boolean }>()
+defineProps<{ label: string; error?: string; required?: boolean; allowNegative?: boolean }>()
 
-/** The text as typed. Convert it with parseMoney. */
+/** The text as typed. Convert it with parseMoney or parseSignedMoney. */
 const model = defineModel<string>({ required: true })
 
+// Number keyboards on phones can lack a minus sign, hence the text one for allowNegative
 const settings = useSettings()
 </script>
 
@@ -23,7 +24,7 @@ const settings = useSettings()
         v-model="model"
         v-bind="{ ...$attrs, ...control }"
         :required="required"
-        inputmode="decimal"
+        :inputmode="allowNegative ? 'text' : 'decimal'"
         autocomplete="off"
         :placeholder="currencies[settings.currency].placeholder"
         class="w-full min-w-0 py-1 text-[26px] font-semibold text-ink outline-none placeholder:text-muted"

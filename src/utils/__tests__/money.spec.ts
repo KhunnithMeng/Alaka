@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { centsToInput, formatMoney, formatMoneyCompact, parseMoney } from '../money'
+import { centsToInput, formatMoney, formatMoneyCompact, parseMoney, parseSignedMoney } from '../money'
 
 describe('money', () => {
   it('formats cents', () => {
@@ -22,3 +22,14 @@ describe('money', () => {
     expect(parseMoney(text)).toBeNull(),
   )
 })
+
+it.each([
+  ['-50', -5000],
+  [' -1,250.5', -125050],
+  ['12.50', 1250],
+  ['-0', 0],
+  ['', null],
+  ['-', null],
+  ['--5', null],
+  ['5-', null],
+])('parses "%s" with a sign', (text, cents) => expect(parseSignedMoney(text)).toBe(cents))
