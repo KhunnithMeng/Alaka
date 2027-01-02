@@ -133,6 +133,11 @@
   background-color: var(--surface);
   padding: 0.5rem 0.625rem;
 
+  /* iPhones zoom into fields with smaller text */
+  @media (pointer: coarse) {
+    font-size: 1rem;
+  }
+
   &[aria-invalid='true'] {
     border-color: var(--expense);
   }
