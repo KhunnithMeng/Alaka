@@ -31,7 +31,7 @@ calculates from those. So there are no report or dashboard endpoints to build.
 
 | Choice | Use |
 | --- | --- |
-| Framework | Laravel 13, in its own repository, `alaka-api` |
+| Framework | Laravel 13, in its own repository, `alaka-backend` |
 | Runs in | Docker, with Laravel Sail for developing |
 | Sign-in | Laravel Sanctum, session cookies |
 | Database | MySQL 8.4 |
