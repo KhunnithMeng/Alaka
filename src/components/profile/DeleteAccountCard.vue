@@ -1,39 +1,10 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { ref } from 'vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
-import { useConfirm } from '@/composables/useConfirm'
-import { useProgress } from '@/composables/useProgress'
-import { useToast } from '@/composables/useToast'
-import { ServiceError } from '@/services'
-import { useAuthStore } from '@/stores/auth'
+import FormDrawer from '@/components/ui/FormDrawer.vue'
+import DeleteAccountForm from './DeleteAccountForm.vue'
 
-const auth = useAuthStore()
-const router = useRouter()
-const { confirm } = useConfirm()
-const { runWithProgress } = useProgress()
-const { showToast } = useToast()
-
-async function deleteAccount() {
-  const confirmed = await confirm({
-    title: 'Delete your account?',
-    message: 'This removes your account and all records. It cannot be undone.',
-    confirmLabel: 'Delete account',
-  })
-  if (!confirmed) return
-
-  try {
-    await runWithProgress({ working: 'Deleting account', done: 'Account deleted' }, async () => {
-      await auth.deleteAccount()
-      await router.replace({ name: 'login' })
-    })
-  } catch (error) {
-    showToast(
-      error instanceof ServiceError
-        ? error.message
-        : 'Could not delete your account. Please try again.',
-    )
-  }
-}
+const isOpen = ref(false)
 </script>
 
 <template>
@@ -44,6 +15,15 @@ async function deleteAccount() {
       <h2 class="text-lg font-bold">Delete account</h2>
       <p class="text-muted">Permanently removes your account and all records.</p>
     </div>
-    <BaseButton variant="danger-outline" @click="deleteAccount">Delete account</BaseButton>
+    <BaseButton variant="danger-outline" @click="isOpen = true">Delete account</BaseButton>
+    <FormDrawer
+      v-model:open="isOpen"
+      centered
+      icon="trash"
+      title="Delete your account?"
+      description="Your password is needed for this."
+    >
+      <DeleteAccountForm @cancel="isOpen = false" />
+    </FormDrawer>
   </section>
 </template>

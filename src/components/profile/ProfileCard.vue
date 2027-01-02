@@ -16,9 +16,9 @@ const { showToast } = useToast()
 const fileInput = useTemplateRef('fileInput')
 const isSaving = ref(false)
 
-async function save(imageUrl: string | null, message: string) {
+async function save(photo: Blob | null, message: string) {
   try {
-    await auth.updatePhoto(imageUrl)
+    await auth.updatePhoto(photo)
     showToast(message)
   } catch (error) {
     showToast(
@@ -35,8 +35,8 @@ async function changePhoto(event: Event) {
   if (!file) return
 
   isSaving.value = true
-  const imageUrl = await toSquareImage(file).catch(() => null)
-  if (imageUrl) await save(imageUrl, 'Photo updated')
+  const photo = await toSquareImage(file).catch(() => null)
+  if (photo) await save(photo, 'Photo updated')
   else showToast('Could not open this image. Try a JPG or PNG file.')
   isSaving.value = false
 }

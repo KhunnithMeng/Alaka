@@ -5,23 +5,34 @@ import { ServiceError } from '../src/services/types'
 export const DEMO = { name: 'Sok Dara', email: 'dara@example.com', password: 'password' }
 
 const TOKEN = 'token='
+const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q=='
+
+interface Account {
+  name: string
+  email: string
+  password: string
+  phone?: string | null
+  avatarUrl?: string | null
+}
 
 /**
  * Answers the app's API requests, so these tests need no backend and never touch real data.
  * It follows docs/api/openapi.yaml. Signing in lasts across reloads, as the session cookie does.
  */
 export async function fakeApi(page: Page) {
-  const accounts = [DEMO]
-  let current: typeof DEMO | undefined
+  let accounts: Account[] = [{ ...DEMO }]
+  let current: Account | undefined
   const finance = createMockFinanceService()
 
   const answer = (route: Route, status: number, body?: object) =>
     route.fulfill(body ? { status, json: body } : { status })
-  const toUser = ({ name, email }: typeof DEMO) => ({
-    data: { id: email, name, email, phone: null, avatarUrl: null },
+  const toUser = ({ name, email, phone = null, avatarUrl = null }: Account) => ({
+    data: { id: 'user-1', name, email, phone, avatarUrl },
   })
-  const invalidEmail = (route: Route, message: string) =>
-    answer(route, 422, { message, errors: { email: [message] } })
+  const invalid = (route: Route, field: string, message: string) =>
+    answer(route, 422, { message, errors: { [field]: [message] } })
+  const EMAIL_TAKEN = 'An account with this email already exists.'
+  const WRONG_PASSWORD = 'Your current password is incorrect.'
 
   await page.route(
     (url) => /^\/(api|sanctum)\//.test(url.pathname),
@@ -48,14 +59,14 @@ export async function fakeApi(page: Page) {
         case 'POST /api/auth/login': {
           const { email, password } = body()
           const found = accounts.find((item) => item.email === email && item.password === password)
-          if (!found) return invalidEmail(route, 'Incorrect email or password.')
+          if (!found) return invalid(route, 'email', 'Incorrect email or password.')
           current = found
           return answer(route, 200, toUser(found))
         }
         case 'POST /api/auth/register': {
-          const created: typeof DEMO = body()
+          const created: Account = body()
           if (accounts.some((item) => item.email === created.email)) {
-            return invalidEmail(route, 'An account with this email already exists.')
+            return invalid(route, 'email', EMAIL_TAKEN)
           }
           accounts.push(created)
           current = created
@@ -66,6 +77,38 @@ export async function fakeApi(page: Page) {
           return answer(route, 204)
       }
       if (!current) return answer(route, 401, { message: 'Unauthenticated.' })
+
+      const account = current
+      switch (`${request.method()} ${pathname}`) {
+        case 'PUT /api/user': {
+          const { name, email, phone, currentPassword } = body()
+          if (accounts.some((item) => item !== account && item.email === email)) {
+            return invalid(route, 'email', EMAIL_TAKEN)
+          }
+          if (email !== account.email && currentPassword !== account.password) {
+            return invalid(route, 'currentPassword', WRONG_PASSWORD)
+          }
+          Object.assign(account, { name, email, phone: phone || null })
+          return answer(route, 200, toUser(account))
+        }
+        case 'POST /api/user/photo':
+        case 'DELETE /api/user/photo':
+          account.avatarUrl = request.method() === 'POST' ? PHOTO : null
+          return answer(route, 200, toUser(account))
+        case 'PUT /api/user/password':
+          if (body().currentPassword !== account.password) {
+            return invalid(route, 'currentPassword', WRONG_PASSWORD)
+          }
+          account.password = body().newPassword
+          return answer(route, 204)
+        case 'DELETE /api/user':
+          if (body().currentPassword !== account.password) {
+            return invalid(route, 'currentPassword', WRONG_PASSWORD)
+          }
+          accounts = accounts.filter((item) => item !== account)
+          current = undefined
+          return answer(route, 204)
+      }
 
       const [, , resource, id = ''] = pathname.split('/')
       try {

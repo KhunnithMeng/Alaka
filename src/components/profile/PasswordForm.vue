@@ -3,7 +3,7 @@ import PasswordField from '@/components/ui/PasswordField.vue'
 import { useForm } from '@/composables/useForm'
 import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
-import { minLength, required } from '@/utils/validators'
+import { maxBytes, minLength, required } from '@/utils/validators'
 import ProfileFormCard from './ProfileFormCard.vue'
 
 const auth = useAuthStore()
@@ -13,7 +13,7 @@ const { values, errors, submit, reset, isSubmitting, submitError } = useForm({
   initial: { currentPassword: '', newPassword: '', confirmPassword: '' },
   rules: {
     currentPassword: [required('Enter your current password.')],
-    newPassword: [required('Choose a new password.'), minLength(8)],
+    newPassword: [required('Choose a new password.'), minLength(8), maxBytes(72)],
     confirmPassword: [
       required('Repeat your new password.'),
       (value, form) => (value === form.newPassword ? undefined : 'Passwords do not match.'),
@@ -22,7 +22,7 @@ const { values, errors, submit, reset, isSubmitting, submitError } = useForm({
   async onSubmit({ currentPassword, newPassword }) {
     await auth.changePassword({ currentPassword, newPassword })
     reset()
-    showToast('Password updated')
+    showToast('Password updated. Other devices are signed out.', 4000)
   },
 })
 </script>

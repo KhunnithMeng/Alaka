@@ -41,14 +41,14 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = await authService.updateProfile(input)
   }
 
-  async function updatePhoto(imageUrl: string | null) {
-    user.value = await authService.updatePhoto(imageUrl)
+  async function updatePhoto(photo: Blob | null) {
+    user.value = await authService.updatePhoto(photo)
   }
 
   const changePassword = (change: PasswordChange) => authService.changePassword(change)
 
-  async function deleteAccount() {
-    await authService.deleteAccount()
+  async function deleteAccount(currentPassword: string) {
+    await authService.deleteAccount(currentPassword)
     clear()
   }
 

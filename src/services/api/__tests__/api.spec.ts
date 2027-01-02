@@ -145,3 +145,25 @@ describe('records', () => {
     expect(handler).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('the profile', () => {
+  it('sends a photo as a file, without setting the type itself', async () => {
+    document.cookie = 'XSRF-TOKEN=token'
+    fetchMock.mockImplementation(async () => json(200, { data: USER }))
+    await service.updatePhoto(new Blob(['x'], { type: 'image/jpeg' }))
+    await service.updatePhoto(null)
+    expect(calls()).toEqual(['POST /api/user/photo', 'DELETE /api/user/photo'])
+    const init = fetchMock.mock.calls[0]![1]!
+    expect(new Headers(init.headers).has('Content-Type')).toBe(false)
+    const photo = (init.body as FormData).get('photo') as File
+    expect([photo.name, photo.type]).toEqual(['photo.jpg', 'image/jpeg'])
+  })
+
+  it('sends the password when deleting the account', async () => {
+    document.cookie = 'XSRF-TOKEN=token'
+    fetchMock.mockResolvedValueOnce(noContent())
+    await service.deleteAccount(' secret ')
+    expect(calls()).toEqual(['DELETE /api/user'])
+    expect(fetchMock.mock.calls[0]![1]!.body).toBe('{"currentPassword":" secret "}')
+  })
+})

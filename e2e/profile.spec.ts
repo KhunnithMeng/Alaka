@@ -1,20 +1,11 @@
 import { test, expect } from '@playwright/test'
+import { DEMO } from './fakeApi.js'
 import { signIn } from './helpers.js'
 
 const PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 
-// The profile page is connected to the API in a later step. Until then it only says so.
-test('shows who is signed in and refuses changes', async ({ page }) => {
-  await signIn(page, '/profile')
-  await expect(page.getByRole('heading', { name: 'Sok Dara' })).toBeVisible()
-  const form = page.getByRole('form', { name: 'Personal information' })
-  await expect(form.getByLabel('Email')).toHaveValue('dara@example.com')
-  await form.getByRole('button', { name: 'Save changes' }).click()
-  await expect(form.getByText('not connected to the server yet')).toBeVisible()
-})
-
-test.fixme('edits personal information', async ({ page }) => {
+test('edits personal information', async ({ page }) => {
   await signIn(page, '/profile')
   const form = page.getByRole('form', { name: 'Personal information' })
   await form.getByLabel('Full name').fill('')
@@ -35,7 +26,29 @@ test.fixme('edits personal information', async ({ page }) => {
   await expect(form.getByLabel('Phone')).toHaveValue('+855 12 345 678')
 })
 
-test.fixme('changes and removes the photo', async ({ page }) => {
+test('asks for the password only when the email changes', async ({ page }) => {
+  await signIn(page, '/profile')
+  const form = page.getByRole('form', { name: 'Personal information' })
+  const password = form.getByLabel('Current password')
+  await expect(password).toBeHidden()
+  await form.getByLabel('Email').fill('Dara@Example.com')
+  await expect(password).toBeHidden()
+
+  await form.getByLabel('Email').fill('new@example.com')
+  await form.getByRole('button', { name: 'Save changes' }).click()
+  await expect(form.getByText('Enter your current password.')).toBeVisible()
+  await password.fill('wrong')
+  await form.getByRole('button', { name: 'Save changes' }).click()
+  await expect(form.getByText('Your current password is incorrect.')).toBeVisible()
+  await password.fill(DEMO.password)
+  await form.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText('Changes saved')).toBeVisible()
+  await expect(password).toBeHidden()
+  await page.reload()
+  await expect(form.getByLabel('Email')).toHaveValue('new@example.com')
+})
+
+test('changes and removes the photo', async ({ page }) => {
   await signIn(page, '/profile')
   const photos = page.locator('img[src^="data:image/jpeg"]')
   const choose = (name: string, mimeType: string, buffer: Buffer) =>
@@ -56,11 +69,11 @@ test.fixme('changes and removes the photo', async ({ page }) => {
   await expect(photos).toHaveCount(0)
 })
 
-test.fixme('changes the password', async ({ page }) => {
+test('changes the password', async ({ page }) => {
   await signIn(page, '/profile')
   const form = page.getByRole('form', { name: 'Password' })
   const current = form.getByLabel('Current password')
-  await current.fill('any-password')
+  await current.fill('wrong')
   await form.getByLabel('New password', { exact: true }).fill('long-enough')
   await form.getByLabel('Confirm new password').fill('different')
   await form.getByRole('button', { name: 'Update password' }).click()
@@ -68,21 +81,29 @@ test.fixme('changes the password', async ({ page }) => {
 
   await form.getByLabel('Confirm new password').fill('long-enough')
   await form.getByRole('button', { name: 'Update password' }).click()
+  await expect(form.getByText('Your current password is incorrect.')).toBeVisible()
+  await current.fill(DEMO.password)
+  await form.getByRole('button', { name: 'Update password' }).click()
   await expect(page.getByText('Password updated')).toBeVisible()
   await expect(current).toHaveValue('')
   await expect(form.getByText('Enter your current password.')).toBeHidden()
 })
 
-test.fixme('deletes the account after confirming', async ({ page }) => {
+test('deletes the account with the password', async ({ page }) => {
   await signIn(page, '/profile')
-  const dialog = page.getByRole('alertdialog', { name: 'Delete your account?' })
+  const dialog = page.getByRole('dialog', { name: 'Delete your account?' })
   await page.getByRole('button', { name: 'Delete account' }).click()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect(dialog).toBeHidden()
   await expect(page).toHaveURL(/\/profile$/)
 
   await page.getByRole('button', { name: 'Delete account' }).click()
+  await dialog.getByLabel('Current password').fill('wrong')
   await dialog.getByRole('button', { name: 'Delete account' }).click()
+  await expect(dialog.getByText('Your current password is incorrect.')).toBeVisible()
+  await dialog.getByLabel('Current password').fill(DEMO.password)
+  await dialog.getByRole('button', { name: 'Delete account' }).click()
+  await expect(page.getByText('Account deleted')).toBeVisible()
   await expect(page).toHaveURL(/\/login$/)
   await page.goto('/profile')
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
