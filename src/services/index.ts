@@ -1,9 +1,9 @@
 import { apiAuthService } from './api/authService'
-import { mockFinanceService } from './mock/financeService'
+import { apiFinanceService } from './api/financeService'
 import type { AuthService, FinanceService } from './types'
 
 export const authService: AuthService = apiAuthService
-// Still sample data that lasts until the page is reloaded
-export const financeService: FinanceService = mockFinanceService
+export const financeService: FinanceService = apiFinanceService
 
+export { onSessionEnded, SESSION_ENDED } from './api/client'
 export { ServiceError } from './types'

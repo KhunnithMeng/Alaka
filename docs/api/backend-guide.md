@@ -437,8 +437,8 @@ handled correctly.
 
 ## 13. Connecting the app
 
-Only the services change. `src/services/index.ts` swaps the mocks for API clients, one part at a
-time. Signing in, signing up and signing out are connected, and so is the request helper:
+The services call the API. Accounts, categories and transactions are connected. The profile changes
+and settings are not yet:
 
 | App method | Request |
 | --- | --- |

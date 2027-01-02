@@ -1,6 +1,14 @@
 import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
+import { useToast } from '@/composables/useToast'
+import { onSessionEnded, SESSION_ENDED } from '@/services'
 import { useAuthStore } from '@/stores/auth'
 import { routes } from './routes'
+
+/** The sign-in page, which returns to the given page afterwards. */
+const signInRoute = (returnTo: string) => ({
+  name: 'login',
+  query: returnTo === '/' ? {} : { redirect: returnTo },
+})
 
 export function createAppRouter(history: RouterHistory) {
   const router = createRouter({
@@ -18,13 +26,23 @@ export function createAppRouter(history: RouterHistory) {
     await auth.restore()
 
     if (to.meta.access === 'user' && !auth.isAuthenticated) {
-      return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
+      return signInRoute(to.fullPath)
     }
     if (to.meta.access === 'guest' && auth.isAuthenticated) return { name: 'dashboard' }
   })
 
   router.afterEach((to) => {
     document.title = `${to.meta.title} | Alaka`
+  })
+
+  // For example after a long break, or when the password was changed on another device
+  onSessionEnded(async () => {
+    const auth = useAuthStore()
+    if (!auth.isAuthenticated) return
+    auth.clear()
+    await router.replace(signInRoute(router.currentRoute.value.fullPath))
+    // Last, because the page that closes may show its own message
+    useToast().showToast(SESSION_ENDED, 5000)
   })
 
   return router

@@ -7,8 +7,7 @@ must be running. Start it there with `./vendor/bin/sail up -d`, then run `npm ru
 http://localhost:5173. The development server passes `/api` on to http://127.0.0.1:8000, or to the
 address in the `API_URL` environment variable.
 
-Categories and records are still sample data from `src/services/mock`, and changes to them last only
-until the page is reloaded. The profile page shows the account, but cannot change it yet.
+The profile page shows the account, but cannot change it yet. Settings are saved in the browser.
 
 ## Structure
 
@@ -20,7 +19,7 @@ until the page is reloaded. The profile page shows the account, but cannot chang
 | `src/components/layout`, `auth`, `transactions`, `categories`, `dashboard` | Components for one area of the app |
 | `src/composables` | Reusable stateful logic (`useForm`, `useToast`, `useTheme`) |
 | `src/stores` | Shared state (Pinia) |
-| `src/services` | Async data access: API clients in `api`, and sample data in `mock` |
+| `src/services` | Async data access: API clients in `api`, and sample data for tests in `mock` |
 | `src/utils` | Pure functions: money, calculations, validators |
 
 Money is stored as integer cents. Theme colors and breakpoints are in `src/assets/main.css`.

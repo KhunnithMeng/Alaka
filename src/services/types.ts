@@ -8,9 +8,9 @@ import type {
   Transaction,
   TransactionInput,
   User,
-} from '@/types'
+} from '../types'
 
-/** What the app needs from the server. The finance part is still a mock. */
+/** What the app needs from the server. */
 export interface AuthService {
   getCurrentUser(): Promise<User | null>
   signIn(payload: SignInPayload): Promise<User>

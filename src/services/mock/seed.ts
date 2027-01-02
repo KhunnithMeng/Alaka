@@ -1,4 +1,4 @@
-import type { Category, Kind, Transaction } from '@/types'
+import type { Category, Kind, Transaction } from '../../types'
 
 const categoryId = (kind: Kind, name: string) => `${kind}-${name.toLowerCase()}`
 

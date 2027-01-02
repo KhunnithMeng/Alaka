@@ -1,4 +1,6 @@
 import type { Page, Route } from '@playwright/test'
+import { createMockFinanceService } from '../src/services/mock/financeService'
+import { ServiceError } from '../src/services/types'
 
 export const DEMO = { name: 'Sok Dara', email: 'dara@example.com', password: 'password' }
 
@@ -10,6 +12,7 @@ const TOKEN = 'token='
  */
 export async function fakeApi(page: Page, { account = DEMO as typeof DEMO | null } = {}) {
   let isSignedIn = false
+  const finance = createMockFinanceService()
 
   const answer = (route: Route, status: number, body?: object) =>
     route.fulfill(body ? { status, json: body } : { status })
@@ -21,7 +24,7 @@ export async function fakeApi(page: Page, { account = DEMO as typeof DEMO | null
     (url) => /^\/(api|sanctum)\//.test(url.pathname),
     async (route) => {
       const request = route.request()
-      const { origin, pathname } = new URL(request.url())
+      const { origin, pathname, searchParams } = new URL(request.url())
       const body = () => request.postDataJSON()
 
       if (pathname === '/sanctum/csrf-cookie') {
@@ -56,9 +59,43 @@ export async function fakeApi(page: Page, { account = DEMO as typeof DEMO | null
         case 'POST /api/auth/logout':
           isSignedIn = false
           return answer(route, 204)
-        default:
-          return answer(route, 404, { message: 'Not found.' })
       }
+      if (!isSignedIn) return answer(route, 401, { message: 'Unauthenticated.' })
+
+      const [, , resource, id = ''] = pathname.split('/')
+      try {
+        switch (`${request.method()} ${resource}`) {
+          case 'GET categories':
+            return answer(route, 200, { data: await finance.listCategories() })
+          case 'POST categories':
+            return answer(route, 201, { data: await finance.createCategory(body()) })
+          case 'PUT categories':
+            return answer(route, 200, { data: await finance.updateCategory(id, body()) })
+          case 'DELETE categories':
+            await finance.deleteCategory(id, searchParams.get('moveRecordsToId') ?? undefined)
+            return answer(route, 204)
+          case 'GET transactions':
+            return answer(route, 200, { data: await finance.listTransactions() })
+          case 'POST transactions':
+            return answer(route, 201, { data: await finance.createTransaction(body()) })
+          case 'PUT transactions':
+            return answer(route, 200, { data: await finance.updateTransaction(id, body()) })
+          case 'DELETE transactions':
+            await finance.deleteTransaction(id)
+            return answer(route, 204)
+        }
+      } catch (error) {
+        if (error instanceof ServiceError) return answer(route, 422, { message: error.message })
+        throw error
+      }
+      return answer(route, 404, { message: 'Not found.' })
     },
   )
+
+  return {
+    /** As if the session had expired on the server */
+    endSession: () => {
+      isSignedIn = false
+    },
+  }
 }

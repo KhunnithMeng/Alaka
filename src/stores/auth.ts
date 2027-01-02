@@ -26,6 +26,7 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = await authService.signUp(payload)
   }
 
+  /** Forgets the user and their records on this device. */
   function clear() {
     user.value = null
     useFinanceStore().clear()
@@ -58,6 +59,7 @@ export const useAuthStore = defineStore('auth', () => {
     signIn,
     signUp,
     signOut,
+    clear,
     updateProfile,
     updatePhoto,
     changePassword,
