@@ -352,7 +352,7 @@ SESSION_DRIVER=database
 ```
 
 Everyday use is in the `home` folder of `alaka-backend`. One container serves the built app and the
-API on `http://localhost:8080`, next to its own MySQL:
+API on `http://localhost:25252`, next to its own MySQL:
 
 - `SESSION_COOKIE` has another name than in developing. Browsers share cookies between ports, so
   signing in to one setup would otherwise sign you out of the other.
