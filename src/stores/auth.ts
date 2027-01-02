@@ -9,12 +9,12 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => user.value !== null)
   let restoring: Promise<void> | undefined
 
-  /** Restores a saved session. Runs once, however many times it is called. */
+  /** Restores a saved session. Runs once, and again only after the server could not be reached. */
   function restore() {
     restoring ??= authService
       .getCurrentUser()
       .then((saved) => void (user.value = saved))
-      .catch(() => undefined) // Treated as signed out
+      .catch(() => void (restoring = undefined)) // Treated as signed out for now
     return restoring
   }
 

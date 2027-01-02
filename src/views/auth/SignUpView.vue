@@ -8,7 +8,7 @@ import { useForm } from '@/composables/useForm'
 import { useToast } from '@/composables/useToast'
 import { redirectTarget } from '@/router/redirect'
 import { useAuthStore } from '@/stores/auth'
-import { email, minLength, required } from '@/utils/validators'
+import { email, maxBytes, minLength, required } from '@/utils/validators'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -23,7 +23,7 @@ const { values, errors, submit, isSubmitting, submitError } = useForm({
   rules: {
     name: [required('Enter your name.')],
     email: [required('Enter your email.'), email()],
-    password: [required('Choose a password.'), minLength(8)],
+    password: [required('Choose a password.'), minLength(8), maxBytes(72)],
     confirmPassword: [
       required('Repeat your password.'),
       (value, form) => (value === form.password ? undefined : 'Passwords do not match.'),
@@ -53,6 +53,7 @@ const { values, errors, submit, isSubmitting, submitError } = useForm({
       name="name"
       autocomplete="name"
       placeholder="Your name"
+      maxlength="80"
       required
       :error="errors.name"
     />

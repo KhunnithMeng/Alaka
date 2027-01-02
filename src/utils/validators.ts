@@ -19,6 +19,12 @@ export const minLength =
   (value) =>
     value.length >= length ? undefined : message
 
+/** The server cannot use more of a password than this. Some letters take more than one byte. */
+export const maxBytes =
+  (limit: number, message = 'This password is too long.'): Validator<string> =>
+  (value) =>
+    new TextEncoder().encode(value).length <= limit ? undefined : message
+
 /** Accepts any country's format, and an empty value. */
 export const phone =
   (message = 'Enter a valid phone number.'): Validator<string> =>
