@@ -6,6 +6,7 @@ import UserAvatar from '@/components/ui/UserAvatar.vue'
 import { useDismissable } from '@/composables/useDismissable'
 import { useExport } from '@/composables/useExport'
 import { useToast } from '@/composables/useToast'
+import { ServiceError } from '@/services'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -40,8 +41,14 @@ function openHelp() {
 }
 
 async function signOut() {
-  await auth.signOut()
-  await router.push({ name: 'login' })
+  try {
+    await auth.signOut()
+    await router.push({ name: 'login' })
+  } catch (error) {
+    showToast(
+      error instanceof ServiceError ? error.message : 'Could not sign out. Please try again.',
+    )
+  }
 }
 </script>
 

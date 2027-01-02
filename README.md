@@ -2,9 +2,13 @@
 
 Personal finance management, built with Vue 3, TypeScript, Vite, Pinia and Tailwind CSS.
 
-There is no backend yet. Data comes from the mock services in `src/services/mock`. Sign in with
-`dara@example.com` and any password, or create an account. The mock sign-in is not secure,
-and changes to records last only until the page is reloaded.
+Accounts come from the [alaka-backend](https://github.com/KhunnithMeng/alaka-backend) project, which
+must be running. Start it there with `./vendor/bin/sail up -d`, then run `npm run dev` here and open
+http://localhost:5173. The development server passes `/api` on to http://127.0.0.1:8000, or to the
+address in the `API_URL` environment variable.
+
+Categories and records are still sample data from `src/services/mock`, and changes to them last only
+until the page is reloaded. The profile page shows the account, but cannot change it yet.
 
 ## Structure
 
@@ -16,14 +20,14 @@ and changes to records last only until the page is reloaded.
 | `src/components/layout`, `auth`, `transactions`, `categories`, `dashboard` | Components for one area of the app |
 | `src/composables` | Reusable stateful logic (`useForm`, `useToast`, `useTheme`) |
 | `src/stores` | Shared state (Pinia) |
-| `src/services` | Async data access; swap the mocks for an API in `index.ts` |
+| `src/services` | Async data access: API clients in `api`, and sample data in `mock` |
 | `src/utils` | Pure functions: money, calculations, validators |
 
 Money is stored as integer cents. Theme colors and breakpoints are in `src/assets/main.css`.
 
 ## Backend
 
-The API for the planned Laravel backend is described in [docs/api](docs/api/backend-guide.md):
+The API of the Laravel backend is described in [docs/api](docs/api/backend-guide.md):
 the [contract](docs/api/openapi.yaml) and a [guide](docs/api/backend-guide.md) to building it.
 
 ## Recommended IDE Setup
@@ -72,6 +76,8 @@ npm run test:unit
 ```
 
 ### Run End-to-End Tests with [Playwright](https://playwright.dev)
+
+These answer the API requests themselves (`e2e/fakeApi.ts`), so they need no backend.
 
 ```sh
 # Install browsers for the first run

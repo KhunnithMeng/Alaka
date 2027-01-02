@@ -1,9 +1,11 @@
 import type { Page } from '@playwright/test'
+import { DEMO, fakeApi } from './fakeApi.js'
 
 export async function signIn(page: Page, path = '/') {
+  await fakeApi(page)
   await page.goto(path)
-  await page.getByLabel('Email').fill('dara@example.com')
-  await page.getByLabel('Password', { exact: true }).fill('any-password')
+  await page.getByLabel('Email').fill(DEMO.email)
+  await page.getByLabel('Password', { exact: true }).fill(DEMO.password)
   await page.getByRole('button', { name: 'Sign in' }).click()
   await page.waitForURL((url) => url.pathname !== '/login')
 }

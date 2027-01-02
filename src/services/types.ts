@@ -10,7 +10,7 @@ import type {
   User,
 } from '@/types'
 
-/** Contracts a real API client must fulfil to replace the mocks. */
+/** What the app needs from the server. The finance part is still a mock. */
 export interface AuthService {
   getCurrentUser(): Promise<User | null>
   signIn(payload: SignInPayload): Promise<User>
@@ -44,4 +44,12 @@ export interface FinanceService {
 /** An expected failure whose message is safe to show to the user. */
 export class ServiceError extends Error {
   override name = 'ServiceError'
+
+  constructor(
+    message: string,
+    /** The HTTP status, when the server answered */
+    readonly status?: number,
+  ) {
+    super(message)
+  }
 }

@@ -336,8 +336,9 @@ total endpoints. That also changes the app, so plan it as its own step.
 | API | `http://localhost:8000` | The same address, under `/api` |
 | Data | Demo records, in their own database | Real records, backed up every day |
 
-For developing, use `localhost` for both addresses, never mixed with `127.0.0.1`. Otherwise
-browsers do not send the cookie.
+For developing, open the app on `localhost`, never on `127.0.0.1`, because the API only accepts
+sign-ins from that address. The app's development server passes `/api` and `/sanctum` on to the
+API, so the browser sees one address here too.
 
 ```dotenv
 APP_URL=http://localhost:8000
@@ -436,7 +437,8 @@ handled correctly.
 
 ## 13. Connecting the app
 
-Only the services change. `src/services/index.ts` swaps the two mocks for API clients:
+Only the services change. `src/services/index.ts` swaps the mocks for API clients, one part at a
+time. Signing in, signing up and signing out are connected, and so is the request helper:
 
 | App method | Request |
 | --- | --- |

@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AuthForm from '@/components/auth/AuthForm.vue'
 import CheckboxField from '@/components/ui/CheckboxField.vue'
 import PasswordField from '@/components/ui/PasswordField.vue'
 import TextField from '@/components/ui/TextField.vue'
 import { useForm } from '@/composables/useForm'
-import { useToast } from '@/composables/useToast'
 import { redirectTarget } from '@/router/redirect'
 import { useAuthStore } from '@/stores/auth'
 import { email, required } from '@/utils/validators'
@@ -13,7 +13,7 @@ import { email, required } from '@/utils/validators'
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
-const { showToast } = useToast()
+const showResetHelp = ref(false)
 
 const { values, errors, submit, isSubmitting, submitError } = useForm({
   initial: { email: '', password: '', remember: false },
@@ -62,10 +62,18 @@ const { values, errors, submit, isSubmitting, submitError } = useForm({
       <button
         type="button"
         class="min-h-6 font-semibold text-link underline"
-        @click="showToast('Password reset is coming soon')"
+        aria-controls="reset-help"
+        :aria-expanded="showResetHelp"
+        @click="showResetHelp = !showResetHelp"
       >
         Forgot password?
       </button>
+    </div>
+    <div v-show="showResetHelp" id="reset-help" class="rounded-lg bg-canvas px-3 py-2.5">
+      <p>On the computer that runs Alaka, open the alaka-backend folder in Ubuntu and run:</p>
+      <code class="mt-1 block text-sm wrap-anywhere select-all"
+        >./vendor/bin/sail artisan alaka:reset-password</code
+      >
     </div>
 
     <template #footer>

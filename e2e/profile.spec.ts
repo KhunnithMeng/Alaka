@@ -4,7 +4,17 @@ import { signIn } from './helpers.js'
 const PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 
-test('edits personal information', async ({ page }) => {
+// The profile page is connected to the API in a later step. Until then it only says so.
+test('shows who is signed in and refuses changes', async ({ page }) => {
+  await signIn(page, '/profile')
+  await expect(page.getByRole('heading', { name: 'Sok Dara' })).toBeVisible()
+  const form = page.getByRole('form', { name: 'Personal information' })
+  await expect(form.getByLabel('Email')).toHaveValue('dara@example.com')
+  await form.getByRole('button', { name: 'Save changes' }).click()
+  await expect(form.getByText('not connected to the server yet')).toBeVisible()
+})
+
+test.fixme('edits personal information', async ({ page }) => {
   await signIn(page, '/profile')
   const form = page.getByRole('form', { name: 'Personal information' })
   await form.getByLabel('Full name').fill('')
@@ -25,7 +35,7 @@ test('edits personal information', async ({ page }) => {
   await expect(form.getByLabel('Phone')).toHaveValue('+855 12 345 678')
 })
 
-test('changes and removes the photo', async ({ page }) => {
+test.fixme('changes and removes the photo', async ({ page }) => {
   await signIn(page, '/profile')
   const photos = page.locator('img[src^="data:image/jpeg"]')
   const choose = (name: string, mimeType: string, buffer: Buffer) =>
@@ -46,7 +56,7 @@ test('changes and removes the photo', async ({ page }) => {
   await expect(photos).toHaveCount(0)
 })
 
-test('changes the password', async ({ page }) => {
+test.fixme('changes the password', async ({ page }) => {
   await signIn(page, '/profile')
   const form = page.getByRole('form', { name: 'Password' })
   const current = form.getByLabel('Current password')
@@ -63,7 +73,7 @@ test('changes the password', async ({ page }) => {
   await expect(form.getByText('Enter your current password.')).toBeHidden()
 })
 
-test('deletes the account after confirming', async ({ page }) => {
+test.fixme('deletes the account after confirming', async ({ page }) => {
   await signIn(page, '/profile')
   const dialog = page.getByRole('alertdialog', { name: 'Delete your account?' })
   await page.getByRole('button', { name: 'Delete account' }).click()
