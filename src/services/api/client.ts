@@ -6,7 +6,7 @@ const UNREACHABLE = 'Could not reach the server. Check that it is running, then 
 export const SESSION_ENDED = 'Your session has ended. Please sign in again.'
 
 /** These answers explain in plain words what the user can do. */
-const EXPLAINED_STATUSES = [403, 404, 422, 429]
+const EXPLAINED_STATUSES = [404, 422, 429]
 
 let sessionEnded = () => {}
 

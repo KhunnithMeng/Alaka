@@ -53,9 +53,7 @@ paths:
       summary: Create an account and sign in
       description: |
         Creates the user, the 10 default categories and the default settings in one database
-        transaction, then starts a session.
-
-        Works only while there is no account yet. After that it always answers 403.
+        transaction, then starts a session. Everyone who can reach the API may create an account.
       security: []
       requestBody:
         required: true
@@ -65,14 +63,15 @@ paths:
             example: { name: Sok Dara, email: dara@example.com, password: correct-horse }
       responses:
         '201': { $ref: '#/components/responses/User' }
-        '403':
-          description: There is an account already.
+        '419': { $ref: '#/components/responses/CsrfExpired' }
+        '422':
+          description: Invalid input, or the email already has an account.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Error' }
-              example: { message: Sign-up is closed. }
-        '419': { $ref: '#/components/responses/CsrfExpired' }
-        '422': { $ref: '#/components/responses/ValidationFailed' }
+              schema: { $ref: '#/components/schemas/ValidationError' }
+              example:
+                message: An account with this email already exists.
+                errors: { email: [An account with this email already exists.] }
         '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/auth/login:
@@ -81,8 +80,7 @@ paths:
       operationId: signIn
       summary: Sign in
       description: |
-        Starts a new session. The message is the same for an unknown email and a wrong password,
-        so nobody can find out which emails have an account.
+        Starts a new session. The message is the same for an unknown email and a wrong password.
       security: []
       requestBody:
         required: true
