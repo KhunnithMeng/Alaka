@@ -213,7 +213,8 @@ It asks for the password without showing it, and follows the same rules as chang
 
 ## 5. Profile
 
-**Update** – `PUT /api/user`: the email must be unique, not counting the user's own. An empty phone
+**Update** – `PUT /api/user`: the email must be unique, not counting the user's own. A new
+email needs the current password, because it is what someone signs in with. An empty phone
 becomes `null`. This pattern accepts the same phone numbers as the app, together with a check for
 6 to 15 digits:
 
@@ -235,10 +236,11 @@ devices. The reset command does the same. Limit attempts, because this also lets
 
 **Delete account** – `DELETE /api/user`
 
-1. In one database transaction, delete the transactions, then the categories, the settings and the
+1. Check the current password, so an unattended phone or computer cannot delete everything.
+2. In one database transaction, delete the transactions, then the categories, the settings and the
    user. This order matters, because a category with records cannot be deleted.
-2. Delete the photo and all sessions. Sign-up opens again, because no user is left.
-3. This is permanent. Do not use soft deletes, because the app promises that everything is removed.
+3. Delete the photo and all sessions. Sign-up opens again, because no user is left.
+4. This is permanent. Do not use soft deletes, because the app promises that everything is removed.
 
 ## 6. Categories
 
@@ -314,7 +316,7 @@ total endpoints. That also changes the app, so plan it as its own step.
   | --- | --- |
   | Sign in | 5 per minute, per email and IP address |
   | Sign up | 5 per minute, per IP address |
-  | Change password | 5 per minute, per user |
+  | Everything that checks the current password, together | 5 per minute, per user |
   | Everything else | 120 per minute, per user |
 
 - **Cookies** are `HttpOnly` and `SameSite=Lax`. They cannot be `Secure` on home Wi-Fi, which uses
@@ -407,6 +409,7 @@ Besides a normal success test for every endpoint:
 - [ ] A password with a space at the end works, everywhere a password is used
 - [ ] Changing the password signs out other devices, but not this one
 - [ ] A text file named `photo.jpg` is refused
+- [ ] A new email and deleting the account need the current password. Other edits do not
 - [ ] The reset command changes the password and ends every session
 - [ ] Deleting the account removes every row and the photo, and nothing of other users
 
@@ -463,6 +466,7 @@ Changes needed in the app:
 - The photo is a data URL today. Turn it into a file before uploading.
 - Settings and the theme are saved only on the device today. Add a settings service, and keep the
   device copy so the page never flashes in the wrong theme.
+- Ask for the current password when deleting the account or changing the email.
 - Limit new passwords to 72 bytes, as the contract does.
 - "Forgot password" explains the reset command, and sign-up shows when it is closed.
 
@@ -472,7 +476,6 @@ None of these block a step.
 
 | Question | Suggestion |
 | --- | --- |
-| Ask for the password before deleting the account or changing the email? | Yes. It protects an unattended phone or computer. Both screens need a password field |
 | What should the reminder and summary settings do? | Sending needs an email service and a time zone. Until then, hide them or say they do nothing yet |
 | Which languages? | English only for now. Khmer would also need translated server messages |
 
