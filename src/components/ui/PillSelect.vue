@@ -12,6 +12,6 @@ const model = defineModel<Value>({ required: true })
     v-model="model"
     :options="options"
     :aria-label="label"
-    class="min-h-8.5 shrink-0 cursor-pointer rounded-full border border-line px-2 text-xs font-semibold @max-[280px]:text-[11px]"
+    class="min-h-8.5 shrink-0 cursor-pointer rounded-full border border-line px-2 text-xs font-semibold @max-[280px]:text-[11px] pointer-coarse:text-base!"
   />
 </template>
