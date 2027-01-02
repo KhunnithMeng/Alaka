@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
+import { createRouter, createWebHistory, START_LOCATION, type RouterHistory } from 'vue-router'
 import { useToast } from '@/composables/useToast'
 import { onSessionEnded, SESSION_ENDED } from '@/services'
 import { useAuthStore } from '@/stores/auth'
@@ -33,6 +33,19 @@ export function createAppRouter(history: RouterHistory) {
 
   router.afterEach((to) => {
     document.title = `${to.meta.title} | Alaka`
+  })
+
+  // The code of a page is loaded when it opens. After an update, a tab that was already open asks
+  // for files that are gone, so the new version is loaded instead.
+  router.onError(async (_error, to, from) => {
+    // Loading again would not help the first page, and could go on forever
+    if (from === START_LOCATION) return
+    const isReachable = await fetch('/', { cache: 'no-store' }).then(
+      (response) => response.ok,
+      () => false,
+    )
+    if (isReachable) window.location.assign(router.resolve(to).href)
+    else useToast().showToast('This page could not be opened. Please try again.', 4000)
   })
 
   // For example after a long break, or when the password was changed on another device
