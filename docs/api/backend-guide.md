@@ -438,7 +438,7 @@ handled correctly.
 
 ## 13. Connecting the app
 
-The services call the API. Everything is connected except the settings:
+The services call the API:
 
 | App method | Request |
 | --- | --- |
@@ -458,16 +458,18 @@ The services call the API. Everything is connected except the settings:
 | `createTransaction` | `POST /api/transactions` |
 | `updateTransaction` | `PUT /api/transactions/{id}` |
 | `deleteTransaction` | `DELETE /api/transactions/{id}` |
+| `getSettings` | `GET /api/settings` |
+| `updateSettings` | `PATCH /api/settings` |
 
-Changes needed in the app:
+How the app uses it:
 
 - A small request helper that sends cookies and the CSRF header, unwraps `data`, retries once after
   419, and turns 404, 422 and 429 into a `ServiceError`, whose message the app already shows.
 - A 401 after sign-in clears the data and opens the sign-in page.
 - `phone` and `avatarUrl` arrive as `null`, where the app's `User` type expects them to be missing.
 - The photo is made smaller in the browser, then sent as a file.
-- Settings and the theme are saved only on the device today. Add a settings service, and keep the
-  device copy so the page never flashes in the wrong theme.
+- Settings include the theme. The device keeps a copy, so the page never flashes in the wrong theme.
+- A changed setting shows at once. If saving fails, the old value comes back with a message.
 - Ask for the current password when deleting the account or changing the email.
 - Limit new passwords to 72 bytes, as the contract does.
 - "Forgot password" explains the reset command.

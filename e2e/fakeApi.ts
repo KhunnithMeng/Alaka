@@ -13,6 +13,18 @@ interface Account {
   password: string
   phone?: string | null
   avatarUrl?: string | null
+  settings?: object
+}
+
+const DEFAULT_SETTINGS = {
+  currency: 'USD',
+  dateFormat: 'medium',
+  weekStart: 'monday',
+  theme: 'light',
+  compactTables: false,
+  dailyReminder: false,
+  weeklySummary: true,
+  securityAlerts: true,
 }
 
 /**
@@ -80,6 +92,11 @@ export async function fakeApi(page: Page) {
 
       const account = current
       switch (`${request.method()} ${pathname}`) {
+        case 'PATCH /api/settings':
+          account.settings = { ...account.settings, ...body() }
+        // falls through
+        case 'GET /api/settings':
+          return answer(route, 200, { data: { ...DEFAULT_SETTINGS, ...account.settings } })
         case 'PUT /api/user': {
           const { name, email, phone, currentPassword } = body()
           if (accounts.some((item) => item !== account && item.email === email)) {

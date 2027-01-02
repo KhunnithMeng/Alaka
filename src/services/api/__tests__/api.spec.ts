@@ -3,6 +3,7 @@ import { ServiceError } from '../../types'
 import { apiAuthService as service } from '../authService'
 import { onSessionEnded } from '../client'
 import { apiFinanceService as finance } from '../financeService'
+import { apiSettingsService } from '../settingsService'
 
 const USER = { id: '1', name: 'Dara', email: 'dara@example.com', phone: null, avatarUrl: null }
 const SIGN_IN = { email: 'dara@example.com', password: ' secret ', remember: true }
@@ -129,11 +130,13 @@ describe('records', () => {
     await finance.deleteCategory('a')
     await finance.deleteCategory('a', 'b')
     await finance.deleteTransaction('c')
+    await apiSettingsService.updateSettings({ theme: 'dark' })
     expect(calls()).toEqual([
       'GET /api/categories',
       'DELETE /api/categories/a',
       'DELETE /api/categories/a?moveRecordsToId=b',
       'DELETE /api/transactions/c',
+      'PATCH /api/settings',
     ])
   })
 

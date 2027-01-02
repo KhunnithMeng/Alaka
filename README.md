@@ -7,7 +7,8 @@ must be running. Start it there with `./vendor/bin/sail up -d`, then run `npm ru
 http://localhost:5173. The development server passes `/api` on to http://127.0.0.1:8000, or to the
 address in the `API_URL` environment variable.
 
-Settings are still saved in the browser.
+Each person's settings are saved in the database. The browser keeps a copy, so the page opens in the
+right theme.
 
 ## Structure
 
@@ -17,7 +18,7 @@ Settings are still saved in the browser.
 | `src/layouts` | Page frames: signed in (`AppLayout`) and signed out (`AuthLayout`) |
 | `src/components/ui` | Reusable building blocks with no business logic |
 | `src/components/layout`, `auth`, `transactions`, `categories`, `dashboard` | Components for one area of the app |
-| `src/composables` | Reusable stateful logic (`useForm`, `useToast`, `useTheme`) |
+| `src/composables` | Reusable stateful logic (`useForm`, `useToast`, `useSettings`) |
 | `src/stores` | Shared state (Pinia) |
 | `src/services` | Async data access: API clients in `api`, and sample data for tests in `mock` |
 | `src/utils` | Pure functions: money, calculations, validators |

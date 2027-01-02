@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { parseSettings, useSettings } from '@/composables/useSettings'
-import type { Transaction } from '@/types'
+import type { Settings, Transaction } from '@/types'
 import { axisTicks, formatAxis } from '../chart'
 import { formatDate, weekdayIndex } from '../date'
 import { centsToInput, formatMoney, formatMoneyCompact, parseMoney } from '../money'
 import { emptyFilters, filterTransactions } from '../transactions'
 
-const settings = useSettings()
+// The app changes them through useEditableSettings, which also saves
+const settings = useSettings() as Settings
 afterEach(() => void Object.assign(settings, parseSettings(null)))
 
 it('keeps only valid saved settings', () => {
