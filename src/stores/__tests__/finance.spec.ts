@@ -1,8 +1,13 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { ServiceError } from '@/services'
 import type { CategoryInput } from '@/types'
 import { useFinanceStore } from '../finance'
+
+vi.mock('@/services/api/financeService', async () => {
+  const { createMockFinanceService } = await import('@/services/mock/financeService')
+  return { apiFinanceService: createMockFinanceService() }
+})
 
 const input = (change: Partial<CategoryInput> = {}): CategoryInput => ({
   kind: 'expense',
@@ -61,7 +66,7 @@ describe('categories in the finance store', () => {
     for (const category of others) await finance.removeCategory(category.id, last!.id)
     await expect(finance.removeCategory(last!.id)).rejects.toThrow('Keep at least one category.')
     expect(finance.categoriesByKind.income).toHaveLength(1)
-  }, 10_000)
+  })
 
   it('keeps names unique within a type only', async () => {
     const finance = useFinanceStore()

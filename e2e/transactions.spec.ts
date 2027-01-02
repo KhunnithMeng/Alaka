@@ -66,9 +66,16 @@ test('shows that a record is being saved', async ({ page }) => {
   const drawer = page.getByRole('dialog', { name: 'Add expense' })
   await drawer.getByLabel('Amount (USD)').fill('3')
   await drawer.getByLabel('Category').selectOption('Food')
-  // Holds the simulated response until the loading state was checked
-  await page.clock.install()
-  await page.clock.pauseAt(new Date(Date.now() + 60_000))
+  // Holds the answer until the loading state was checked
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route(
+    (url) => url.pathname === '/api/transactions',
+    async (route) => {
+      await held
+      await route.fallback()
+    },
+  )
   await drawer.getByRole('button', { name: 'Save expense' }).click()
   const save = drawer.getByRole('button', { name: 'Save expense' })
   await expect(save).toBeDisabled()
@@ -76,7 +83,7 @@ test('shows that a record is being saved', async ({ page }) => {
   await expect(drawer.getByLabel('Amount (USD)')).toBeDisabled()
   await expect(page.locator('table')).toHaveAttribute('aria-busy', 'true')
 
-  await page.clock.runFor(1000)
+  release()
   await expect(drawer.getByText('Expense added: $3.00')).toBeVisible()
   await expect(page.locator('table')).toHaveAttribute('aria-busy', 'false')
 })

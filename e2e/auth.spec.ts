@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { DEMO, fakeApi } from './fakeApi.js'
+import { signIn } from './helpers.js'
 
 test('signs in, returns to the requested page and signs out', async ({ page }) => {
   await fakeApi(page)
@@ -73,6 +74,22 @@ test('explains how to reset a forgotten password', async ({ page }) => {
   await expect(command).toBeHidden()
   await page.getByRole('button', { name: 'Forgot password?' }).click()
   await expect(command).toBeVisible()
+})
+
+test('asks to sign in again when the session has ended', async ({ page }) => {
+  const api = await signIn(page, '/expenses?add')
+  const drawer = page.getByRole('dialog', { name: 'Add expense' })
+  await drawer.getByLabel('Amount (USD)').fill('3')
+  await drawer.getByLabel('Category').selectOption('Food')
+  api.endSession()
+  await drawer.getByRole('button', { name: 'Save expense' }).click()
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
+  await expect(page.getByText('Your session has ended. Please sign in again.')).toBeVisible()
+
+  await page.getByLabel('Email').fill(DEMO.email)
+  await page.getByLabel('Password', { exact: true }).fill(DEMO.password)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(drawer).toBeVisible()
 })
 
 test('says when the server cannot be reached', async ({ page }) => {

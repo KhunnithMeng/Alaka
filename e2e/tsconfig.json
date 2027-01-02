@@ -1,4 +1,9 @@
 {
   "extends": "@tsconfig/node26/tsconfig.json",
-  "include": ["./**/*"]
+  "include": ["./**/*"],
+  "compilerOptions": {
+    // The tests share the fake API rules with the unit tests in src
+    "module": "preserve",
+    "moduleResolution": "bundler"
+  }
 }

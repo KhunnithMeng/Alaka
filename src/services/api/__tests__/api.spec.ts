@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ServiceError } from '../../types'
 import { apiAuthService as service } from '../authService'
+import { onSessionEnded } from '../client'
+import { apiFinanceService as finance } from '../financeService'
 
 const USER = { id: '1', name: 'Dara', email: 'dara@example.com', phone: null, avatarUrl: null }
 const SIGN_IN = { email: 'dara@example.com', password: ' secret ', remember: true }
@@ -116,5 +118,30 @@ describe('the session', () => {
     fetchMock.mockResolvedValueOnce(json(401, { message: 'Unauthenticated.' }))
     await service.signOut()
     expect(calls()).toEqual(['POST /api/auth/logout', 'POST /api/auth/logout'])
+  })
+})
+
+describe('records', () => {
+  it('uses the addresses of the contract', async () => {
+    document.cookie = 'XSRF-TOKEN=token'
+    fetchMock.mockImplementation(async () => noContent())
+    await finance.listCategories()
+    await finance.deleteCategory('a')
+    await finance.deleteCategory('a', 'b')
+    await finance.deleteTransaction('c')
+    expect(calls()).toEqual([
+      'GET /api/categories',
+      'DELETE /api/categories/a',
+      'DELETE /api/categories/a?moveRecordsToId=b',
+      'DELETE /api/transactions/c',
+    ])
+  })
+
+  it('tells the app when the session has ended', async () => {
+    const handler = vi.fn()
+    onSessionEnded(handler)
+    fetchMock.mockImplementation(async () => json(401, { message: 'Unauthenticated.' }))
+    await expect(finance.listTransactions()).rejects.toThrow('Your session has ended')
+    expect(handler).toHaveBeenCalledTimes(1)
   })
 })

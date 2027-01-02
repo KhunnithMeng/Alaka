@@ -3,10 +3,17 @@ import { ServiceError } from '../types'
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 const UNREACHABLE = 'Could not reach the server. Check that it is running, then try again.'
-const SESSION_ENDED = 'Your session has ended. Please sign in again.'
+export const SESSION_ENDED = 'Your session has ended. Please sign in again.'
 
 /** These answers explain in plain words what the user can do. */
 const EXPLAINED_STATUSES = [403, 404, 422, 429]
+
+let sessionEnded = () => {}
+
+/** Called when the API answers that nobody is signed in. */
+export function onSessionEnded(handler: () => void) {
+  sessionEnded = handler
+}
 
 async function send(url: string, init: RequestInit) {
   let response: Response
@@ -32,7 +39,10 @@ async function refreshCsrfToken() {
 }
 
 async function toError(response: Response) {
-  if (response.status === 401) return new ServiceError(SESSION_ENDED, 401)
+  if (response.status === 401) {
+    sessionEnded()
+    return new ServiceError(SESSION_ENDED, 401)
+  }
   if (!EXPLAINED_STATUSES.includes(response.status)) {
     return new Error(`The API answered ${response.status}`)
   }
