@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { DEMO } from './fakeApi.js'
 import { signIn } from './helpers.js'
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(new Date(2026, 11, 30, 12)))
@@ -44,6 +45,46 @@ test('applies and remembers the other settings', async ({ page }) => {
   await expect(row.locator('small')).toBeHidden()
   await page.getByRole('button', { name: /^From date/ }).click()
   await expect(page.getByRole('dialog', { name: 'Choose from date' })).toContainText('SuMoTuWe')
+})
+
+test('keeps the settings of each person apart', async ({ page }) => {
+  await signIn(page, '/settings')
+  await page.getByLabel('Currency').selectOption('KHR (៛)')
+  await page.getByRole('button', { name: 'Dark' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  const signOut = async (name: string) => {
+    await page.getByRole('button', { name }).click()
+    await page.getByRole('button', { name: 'Sign out' }).click()
+  }
+  await signOut(DEMO.name)
+
+  await page.getByRole('link', { name: 'Create an account' }).click()
+  await page.getByLabel('Full name').fill('Sok Lina')
+  await page.getByLabel('Email').fill('lina@example.com')
+  await page.getByLabel('Password', { exact: true }).fill('long-enough')
+  await page.getByLabel('Confirm password').fill('long-enough')
+  await page.getByRole('checkbox', { name: /I agree/ }).check()
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByText('$7,166.65').first()).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await signOut('Sok Lina')
+
+  await page.getByLabel('Email').fill(DEMO.email)
+  await page.getByLabel('Password', { exact: true }).fill(DEMO.password)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByText('៛29,383,250').first()).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+test('goes back when a setting cannot be saved', async ({ page }) => {
+  await signIn(page, '/settings')
+  await page.route(
+    (url) => url.pathname === '/api/settings',
+    (route) => route.abort(),
+  )
+  await page.getByRole('switch', { name: 'Compact tables' }).click()
+  await expect(page.getByText('Could not reach the server.')).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Compact tables' })).not.toBeChecked()
 })
 
 test('opens export and categories', async ({ page }) => {

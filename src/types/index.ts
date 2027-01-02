@@ -32,6 +32,7 @@ export interface Settings {
   /** 31 Dec 2026, 31/12/2026 or 2026-12-31 */
   dateFormat: 'medium' | 'slash' | 'iso'
   weekStart: 'monday' | 'sunday'
+  theme: 'light' | 'dark' | 'system'
   compactTables: boolean
   dailyReminder: boolean
   weeklySummary: boolean

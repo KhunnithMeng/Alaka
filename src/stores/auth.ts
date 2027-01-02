@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
+import { loadSettings, resetSettings } from '@/composables/useSettings'
 import { authService } from '@/services'
 import type { PasswordChange, ProfileInput, SignInPayload, SignUpPayload, User } from '@/types'
 import { useFinanceStore } from './finance'
@@ -13,17 +14,27 @@ export const useAuthStore = defineStore('auth', () => {
   function restore() {
     restoring ??= authService
       .getCurrentUser()
-      .then((saved) => void (user.value = saved))
+      .then((saved) => {
+        user.value = saved
+        // Not awaited, because this device has a copy. If this fails, that copy stays.
+        if (saved) loadSettings().catch(() => undefined)
+      })
       .catch(() => void (restoring = undefined)) // Treated as signed out for now
     return restoring
   }
 
+  /** Waits for the settings, so amounts and dates are right from the start. */
+  async function enter(signedIn: User) {
+    await loadSettings().catch(resetSettings)
+    user.value = signedIn
+  }
+
   async function signIn(payload: SignInPayload) {
-    user.value = await authService.signIn(payload)
+    await enter(await authService.signIn(payload))
   }
 
   async function signUp(payload: SignUpPayload) {
-    user.value = await authService.signUp(payload)
+    await enter(await authService.signUp(payload))
   }
 
   /** Forgets the user and their records on this device. */

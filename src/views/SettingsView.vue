@@ -8,15 +8,13 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import SegmentedToggle from '@/components/ui/SegmentedToggle.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import { useExport } from '@/composables/useExport'
-import { useSettings } from '@/composables/useSettings'
-import { useTheme } from '@/composables/useTheme'
+import { useEditableSettings } from '@/composables/useSettings'
 import { currencies, RIEL_PER_DOLLAR } from '@/config/currencies'
 import { useFinanceStore } from '@/stores/finance'
 
-const settings = useSettings()
+const settings = useEditableSettings()
 const finance = useFinanceStore()
 const { openExport } = useExport()
-const { theme, setTheme } = useTheme()
 
 const currencyOptions = [
   { value: 'USD', label: currencies.USD.label },
@@ -79,12 +77,11 @@ const currencyNote = computed(() =>
       <SettingRow title="Theme" description="Light, dark or match your device">
         <template #action>
           <SegmentedToggle
-            :model-value="theme"
+            v-model="settings.theme"
             class="bg-canvas!"
             shape="box"
             label="Theme"
             :options="themeOptions"
-            @update:model-value="setTheme"
           />
         </template>
       </SettingRow>

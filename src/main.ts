@@ -9,7 +9,7 @@ import { initSettings } from './composables/useSettings'
 import { initTheme } from './composables/useTheme'
 import router from './router'
 
-initTheme()
 initSettings()
+initTheme()
 
 createApp(App).use(createPinia()).use(router).mount('#app')

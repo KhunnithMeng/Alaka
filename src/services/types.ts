@@ -3,6 +3,7 @@ import type {
   CategoryInput,
   PasswordChange,
   ProfileInput,
+  Settings,
   SignInPayload,
   SignUpPayload,
   Transaction,
@@ -40,6 +41,12 @@ export interface FinanceService {
   createTransaction(input: TransactionInput): Promise<Transaction>
   updateTransaction(id: string, input: TransactionInput): Promise<Transaction>
   deleteTransaction(id: string): Promise<void>
+}
+
+export interface SettingsService {
+  getSettings(): Promise<Settings>
+  /** Takes only what changed, and returns all settings. */
+  updateSettings(changes: Partial<Settings>): Promise<Settings>
 }
 
 /** An expected failure whose message is safe to show to the user. */
