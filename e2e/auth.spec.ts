@@ -39,7 +39,7 @@ test('shows the sign-in form at the site root', async ({ page }) => {
 })
 
 test('creates an account', async ({ page }) => {
-  await fakeApi(page, { account: null })
+  await fakeApi(page)
   await page.goto('/signup')
   await page.getByLabel('Full name').fill('Test Person')
   await page.getByLabel('Email').fill('test@example.com')
@@ -55,16 +55,16 @@ test('creates an account', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Test Person' })).toBeVisible()
 })
 
-test('explains when sign-up is closed', async ({ page }) => {
+test('explains when the email already has an account', async ({ page }) => {
   await fakeApi(page)
   await page.goto('/signup')
   await page.getByLabel('Full name').fill('Second Person')
-  await page.getByLabel('Email').fill('second@example.com')
+  await page.getByLabel('Email').fill(DEMO.email)
   await page.getByLabel('Password', { exact: true }).fill('long-enough')
   await page.getByLabel('Confirm password').fill('long-enough')
   await page.getByRole('checkbox', { name: /I agree/ }).check()
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page.getByText('Sign-up is closed.')).toBeVisible()
+  await expect(page.getByText('An account with this email already exists.')).toBeVisible()
 })
 
 test('explains how to reset a forgotten password', async ({ page }) => {

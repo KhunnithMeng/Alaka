@@ -10,15 +10,18 @@ const TOKEN = 'token='
  * Answers the app's API requests, so these tests need no backend and never touch real data.
  * It follows docs/api/openapi.yaml. Signing in lasts across reloads, as the session cookie does.
  */
-export async function fakeApi(page: Page, { account = DEMO as typeof DEMO | null } = {}) {
-  let isSignedIn = false
+export async function fakeApi(page: Page) {
+  const accounts = [DEMO]
+  let current: typeof DEMO | undefined
   const finance = createMockFinanceService()
 
   const answer = (route: Route, status: number, body?: object) =>
     route.fulfill(body ? { status, json: body } : { status })
-  const user = () => ({
-    data: { id: 'user-1', name: account!.name, email: account!.email, phone: null, avatarUrl: null },
+  const toUser = ({ name, email }: typeof DEMO) => ({
+    data: { id: email, name, email, phone: null, avatarUrl: null },
   })
+  const invalidEmail = (route: Route, message: string) =>
+    answer(route, 422, { message, errors: { email: [message] } })
 
   await page.route(
     (url) => /^\/(api|sanctum)\//.test(url.pathname),
@@ -39,28 +42,30 @@ export async function fakeApi(page: Page, { account = DEMO as typeof DEMO | null
 
       switch (`${request.method()} ${pathname}`) {
         case 'GET /api/user':
-          return isSignedIn
-            ? answer(route, 200, user())
+          return current
+            ? answer(route, 200, toUser(current))
             : answer(route, 401, { message: 'Unauthenticated.' })
         case 'POST /api/auth/login': {
           const { email, password } = body()
-          if (!account || email !== account.email || password !== account.password) {
-            const message = 'Incorrect email or password.'
-            return answer(route, 422, { message, errors: { email: [message] } })
-          }
-          isSignedIn = true
-          return answer(route, 200, user())
+          const found = accounts.find((item) => item.email === email && item.password === password)
+          if (!found) return invalidEmail(route, 'Incorrect email or password.')
+          current = found
+          return answer(route, 200, toUser(found))
         }
-        case 'POST /api/auth/register':
-          if (account) return answer(route, 403, { message: 'Sign-up is closed.' })
-          account = body()
-          isSignedIn = true
-          return answer(route, 201, user())
+        case 'POST /api/auth/register': {
+          const created: typeof DEMO = body()
+          if (accounts.some((item) => item.email === created.email)) {
+            return invalidEmail(route, 'An account with this email already exists.')
+          }
+          accounts.push(created)
+          current = created
+          return answer(route, 201, toUser(created))
+        }
         case 'POST /api/auth/logout':
-          isSignedIn = false
+          current = undefined
           return answer(route, 204)
       }
-      if (!isSignedIn) return answer(route, 401, { message: 'Unauthenticated.' })
+      if (!current) return answer(route, 401, { message: 'Unauthenticated.' })
 
       const [, , resource, id = ''] = pathname.split('/')
       try {
@@ -95,7 +100,7 @@ export async function fakeApi(page: Page, { account = DEMO as typeof DEMO | null
   return {
     /** As if the session had expired on the server */
     endSession: () => {
-      isSignedIn = false
+      current = undefined
     },
   }
 }

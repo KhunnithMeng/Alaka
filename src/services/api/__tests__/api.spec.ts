@@ -69,7 +69,7 @@ describe('signing in', () => {
 
   it.each([
     [422, { message: 'A (and 1 more error)', errors: { email: ['A'], password: ['B'] } }, 'A'],
-    [403, { message: 'Sign-up is closed.' }, 'Sign-up is closed.'],
+    [404, { message: 'This record no longer exists.' }, 'This record no longer exists.'],
     [429, { message: 'Too many attempts.' }, 'Too many attempts.'],
   ])('shows the message of a %i answer', async (status, body, message) => {
     document.cookie = 'XSRF-TOKEN=token'

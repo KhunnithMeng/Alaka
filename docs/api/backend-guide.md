@@ -19,9 +19,9 @@ If they ever disagree, the contract decides. Change both in the same pull reques
 Alaka is a personal finance app. A person records income and expenses, groups them in categories,
 and sees totals, charts and reports.
 
-**It is built for one person**, and runs on their own computer, not on the internet. Records still
-belong to a user, and every rule below still keeps users apart. That costs little, and allows more
-accounts later.
+**It is built for one home**, and runs on a computer there, not on the internet. Everyone on the home
+Wi-Fi can create their own account. Accounts share nothing: every record belongs to one user, and
+every rule below keeps users apart. Whoever runs the computer can still open the database.
 
 **What the backend does:** sign-in, storing data, checking rules, and keeping users apart.
 
@@ -76,14 +76,13 @@ calculates from those. So there are no report or dashboard endpoints to build.
 | Status | When | What the app does |
 | --- | --- | --- |
 | 401 | No session | Goes to sign-in |
-| 403 | Sign-up is closed | Shows `message` |
 | 404 | The record is missing or belongs to someone else | Shows `message` |
 | 419 | The CSRF token is missing or old | Gets a new cookie and tries once more |
 | 422 | Invalid input or a broken rule | Shows the first message in `errors` |
 | 429 | Too many attempts | Shows `message` |
 | 500 | A bug or outage | Shows its own general message |
 
-Messages for 403, 404, 422 and 429 are shown to the user, so write them in plain language. Use the
+Messages for 404, 422 and 429 are shown to the user, so write them in plain language. Use the
 exact sentences in the contract. Never send SQL, class names or stack traces.
 
 Business rules, such as "Keep at least one category.", also use 422 with the same shape:
@@ -185,9 +184,10 @@ Every new account starts with these, in this order, with an empty description:
 
 **Sign up** – `POST /api/auth/register`
 
-1. If any user exists, answer 403 with "Sign-up is closed." The first account closes it.
-2. Check the name, email and password. The app compares the repeated password itself and does not
+1. Check the name, email and password. The app compares the repeated password itself and does not
    send it.
+2. If the email has an account, answer 422 with "An account with this email already exists.". Also
+   when two requests arrive at the same moment, which only the unique index can stop.
 3. In one database transaction, create the user, the default categories and the settings row.
 4. Sign the user in, create a new session id, and return the user with 201.
 
@@ -209,7 +209,7 @@ password and ends every session:
 php artisan alaka:reset-password
 ```
 
-It asks for the password without showing it, and follows the same rules as changing it in the app.
+With several accounts, it asks which one. It asks for the password without showing it, and follows the same rules as changing it in the app.
 
 ## 5. Profile
 
@@ -239,7 +239,7 @@ devices. The reset command does the same. Limit attempts, because this also lets
 1. Check the current password, so an unattended phone or computer cannot delete everything.
 2. In one database transaction, delete the transactions, then the categories, the settings and the
    user. This order matters, because a category with records cannot be deleted.
-3. Delete the photo and all sessions. Sign-up opens again, because no user is left.
+3. Delete the photo and all sessions. The email can then be used for a new account.
 4. This is permanent. Do not use soft deletes, because the app promises that everything is removed.
 
 ## 6. Categories
@@ -403,7 +403,8 @@ Besides a normal success test for every endpoint:
 
 **Account**
 - [ ] Sign-up creates 10 categories and the default settings
-- [ ] A second sign-up gives 403, and creates nothing
+- [ ] A second person gets their own account and categories
+- [ ] Signing up with an email that has an account gives 422, and creates nothing
 - [ ] `DARA@Example.com` and `dara@example.com` are the same account
 - [ ] A wrong password and an unknown email give the same answer
 - [ ] The sixth quick sign-in attempt gives 429
@@ -422,7 +423,7 @@ Each step can be reviewed and tested on its own.
 | --- | --- | --- |
 | 1 | Laravel in Docker, MySQL, Sanctum, CORS, JSON errors, tests | The app's address can get a CSRF cookie |
 | 2 | Tables, models, default categories, a demo account | `migrate:fresh --seed` works |
-| 3 | Sign-up that closes, sign in, sign out, current user, reset command | The account tests pass |
+| 3 | Sign-up, sign in, sign out, current user, reset command | The account tests pass |
 | 4 | Categories | The category and privacy tests pass |
 | 5 | Transactions | The transaction and privacy tests pass |
 | 6 | Profile, photo, password, delete account | The remaining account tests pass |
@@ -462,7 +463,7 @@ and settings are not yet:
 Changes needed in the app:
 
 - A small request helper that sends cookies and the CSRF header, unwraps `data`, retries once after
-  419, and turns 403, 404, 422 and 429 into a `ServiceError`, whose message the app already shows.
+  419, and turns 404, 422 and 429 into a `ServiceError`, whose message the app already shows.
 - A 401 after sign-in clears the data and opens the sign-in page.
 - `phone` and `avatarUrl` arrive as `null`, where the app's `User` type expects them to be missing.
 - The photo is a data URL today. Turn it into a file before uploading.
@@ -470,7 +471,7 @@ Changes needed in the app:
   device copy so the page never flashes in the wrong theme.
 - Ask for the current password when deleting the account or changing the email.
 - Limit new passwords to 72 bytes, as the contract does.
-- "Forgot password" explains the reset command, and sign-up shows when it is closed.
+- "Forgot password" explains the reset command.
 
 ## 14. Open decisions
 
@@ -481,5 +482,6 @@ None of these block a step.
 | What should the reminder and summary settings do? | Sending needs an email service and a time zone. Until then, hide them or say they do nothing yet |
 | Which languages? | English only for now. Khmer would also need translated server messages |
 
-**If other people ever get accounts**, first add email confirmation, password reset by email, saved
-acceptance of the Terms, real Terms and Privacy pages, HTTPS, and open sign-up again.
+**Before Alaka is ever reachable from the internet**, add email confirmation, password reset by email, saved
+acceptance of the Terms, real Terms and Privacy pages, HTTPS, and a limit on who
+can sign up. At home, anyone who can reach the address can create an account.
