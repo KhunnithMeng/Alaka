@@ -17,7 +17,11 @@ If they ever disagree, the contract decides. Change both in the same pull reques
 ## 1. Overview
 
 Alaka is a personal finance app. A person records income and expenses, groups them in categories,
-and sees totals, charts and reports. Every account is private. Nothing is shared between users.
+and sees totals, charts and reports.
+
+**It is built for one person**, and runs on their own computer, not on the internet. Records still
+belong to a user, and every rule below still keeps users apart. That costs little, and allows more
+accounts later.
 
 **What the backend does:** sign-in, storing data, checking rules, and keeping users apart.
 
@@ -27,9 +31,10 @@ calculates from those. So there are no report or dashboard endpoints to build.
 
 | Choice | Use |
 | --- | --- |
-| Framework | The current stable Laravel |
+| Framework | Laravel 13, in its own repository, `alaka-api` |
+| Runs in | Docker, with Laravel Sail for developing |
 | Sign-in | Laravel Sanctum, session cookies |
-| Database | MySQL or PostgreSQL |
+| Database | MySQL 8.4 |
 | Input checks | Form Requests |
 | Output | API Resources |
 | Ownership | Policies, and queries that start from the user |
@@ -71,13 +76,14 @@ calculates from those. So there are no report or dashboard endpoints to build.
 | Status | When | What the app does |
 | --- | --- | --- |
 | 401 | No session | Goes to sign-in |
+| 403 | Sign-up is closed | Shows `message` |
 | 404 | The record is missing or belongs to someone else | Shows `message` |
 | 419 | The CSRF token is missing or old | Gets a new cookie and tries once more |
 | 422 | Invalid input or a broken rule | Shows the first message in `errors` |
 | 429 | Too many attempts | Shows `message` |
 | 500 | A bug or outage | Shows its own general message |
 
-Messages for 404, 422 and 429 are shown to the user, so write them in plain language. Use the
+Messages for 403, 404, 422 and 429 are shown to the user, so write them in plain language. Use the
 exact sentences in the contract. Never send SQL, class names or stack traces.
 
 Business rules, such as "Keep at least one category.", also use 422 with the same shape:
@@ -179,10 +185,11 @@ Every new account starts with these, in this order, with an empty description:
 
 **Sign up** – `POST /api/auth/register`
 
-1. Check the name, email and password. The app compares the repeated password itself and does not
+1. If any user exists, answer 403 with "Sign-up is closed." The first account closes it.
+2. Check the name, email and password. The app compares the repeated password itself and does not
    send it.
-2. In one database transaction, create the user, the default categories and the settings row.
-3. Sign the user in, create a new session id, and return the user with 201.
+3. In one database transaction, create the user, the default categories and the settings row.
+4. Sign the user in, create a new session id, and return the user with 201.
 
 **Sign in** – `POST /api/auth/login`
 
@@ -195,10 +202,14 @@ Every new account starts with these, in this order, with an empty description:
 
 **Sign out** – `POST /api/auth/logout`: sign out, invalidate the session and create a new CSRF token.
 
-**Forgot and reset password:** use Laravel's password broker. Always answer 204 to the first
-request, so nobody can test which emails exist. Send the email through a queue, so the response
-time does not reveal it either. The link in the email opens the app, not the API. The app needs two
-new screens before this works.
+**Forgotten password:** there is no email or screen for this. A command on the computer sets a new
+password and ends every session:
+
+```bash
+php artisan alaka:reset-password
+```
+
+It asks for the password without showing it, and follows the same rules as changing it in the app.
 
 ## 5. Profile
 
@@ -220,13 +231,13 @@ becomes `null`. This pattern accepts the same phone numbers as the app, together
 
 **Password** – `PUT /api/user/password`: check the current password, save the new one, and end the
 user's other sessions. Also replace `remember_token`, or "stay signed in" keeps working on other
-devices. Resetting a password does the same. Limit attempts, because this also lets someone guess a password.
+devices. The reset command does the same. Limit attempts, because this also lets someone guess a password.
 
 **Delete account** – `DELETE /api/user`
 
 1. In one database transaction, delete the transactions, then the categories, the settings and the
    user. This order matters, because a category with records cannot be deleted.
-2. Delete the photo, all sessions and any password reset token.
+2. Delete the photo and all sessions. Sign-up opens again, because no user is left.
 3. This is permanent. Do not use soft deletes, because the app promises that everything is removed.
 
 ## 6. Categories
@@ -302,26 +313,34 @@ total endpoints. That also changes the app, so plan it as its own step.
   | Request | Limit |
   | --- | --- |
   | Sign in | 5 per minute, per email and IP address |
-  | Sign up, forgot and reset password | 5 per minute, per IP address |
+  | Sign up | 5 per minute, per IP address |
   | Change password | 5 per minute, per user |
   | Everything else | 120 per minute, per user |
 
-- **Cookies** are `HttpOnly`, `Secure` in production, and `SameSite=Lax`.
-- **CORS** allows only the app's own address, with credentials. Never `*`.
+- **Cookies** are `HttpOnly` and `SameSite=Lax`. They cannot be `Secure` on home Wi-Fi, which uses
+  plain HTTP. Turn `Secure` on as soon as there is HTTPS.
+- **CORS** allows only the app's own address, with credentials. Never `*`. In everyday use the app
+  and the API share one address, so CORS is needed only for developing.
 - **Logs** never contain passwords, tokens or financial details.
-- **Production** runs with `APP_DEBUG=false` and HTTPS, with automatic database backups.
+- **MySQL** accepts connections from this computer only, never from the Wi-Fi.
+- **Everyday use** runs with `APP_DEBUG=false`, its own database, and daily backups.
 
-### Sanctum and local development
+### Two setups
 
-The app and API must share a main domain, such as `app.example.com` and `api.example.com`.
-Otherwise browsers do not send the cookie.
+| | Developing | Everyday use |
+| --- | --- | --- |
+| Opens on | This computer only | This computer and phones on home Wi-Fi |
+| App | `http://localhost:5173` | One address for the app and the API |
+| API | `http://localhost:8000` | The same address, under `/api` |
+| Data | Demo records, in their own database | Real records, backed up every day |
+
+For developing, use `localhost` for both addresses, never mixed with `127.0.0.1`. Otherwise
+browsers do not send the cookie.
 
 ```dotenv
-# Local. Use "localhost" for both, never mixed with 127.0.0.1
 APP_URL=http://localhost:8000
 FRONTEND_URL=http://localhost:5173
 SANCTUM_STATEFUL_DOMAINS=localhost:5173
-SESSION_DOMAIN=localhost
 SESSION_DRIVER=database
 ```
 
@@ -347,7 +366,7 @@ These defaults quietly break this contract:
 4. **404 messages show class names.** "No query results for model [App\Models\...]" must become
    the sentence in the contract.
 5. **Missing `Accept` header.** Without `application/json`, Laravel redirects to a `login` page
-   instead of answering 401. Use `shouldRenderJsonWhen` to always answer `/api/*` with JSON.
+   instead of answering 401, and fails because there is none. Use `redirectGuestsTo(fn () => null)`.
 6. **Uploads with PUT.** PHP does not read multipart files from PUT, so the photo uses POST.
 7. **Numbers as text.** Cast `amount_cents` and `hue` to `integer`, and the settings to `boolean`.
    `"1250"` in quotes breaks the app's calculations.
@@ -362,7 +381,7 @@ Besides a normal success test for every endpoint:
 - [ ] User B gets 404 when editing or deleting user A's category or transaction
 - [ ] User B cannot use user A's category in a transaction, or as the target when deleting
 - [ ] Lists contain only the user's own records
-- [ ] Every endpoint except sign-up, sign-in and password reset answers 401 without a session
+- [ ] Every endpoint except sign-up and sign-in answers 401 without a session
 - [ ] A `user_id` in the request is ignored
 
 **Categories**
@@ -381,12 +400,14 @@ Besides a normal success test for every endpoint:
 
 **Account**
 - [ ] Sign-up creates 10 categories and the default settings
+- [ ] A second sign-up gives 403, and creates nothing
 - [ ] `DARA@Example.com` and `dara@example.com` are the same account
 - [ ] A wrong password and an unknown email give the same answer
 - [ ] The sixth quick sign-in attempt gives 429
 - [ ] A password with a space at the end works, everywhere a password is used
 - [ ] Changing the password signs out other devices, but not this one
 - [ ] A text file named `photo.jpg` is refused
+- [ ] The reset command changes the password and ends every session
 - [ ] Deleting the account removes every row and the photo, and nothing of other users
 
 ## 12. Build order
@@ -395,15 +416,16 @@ Each step can be reviewed and tested on its own.
 
 | Step | Build | Done when |
 | --- | --- | --- |
-| 1 | Laravel project, Sanctum, CORS, JSON errors, tests running | The app's address can get a CSRF cookie |
+| 1 | Laravel in Docker, MySQL, Sanctum, CORS, JSON errors, tests | The app's address can get a CSRF cookie |
 | 2 | Tables, models, default categories, a demo account | `migrate:fresh --seed` works |
-| 3 | Sign up, sign in, sign out, current user | The account tests pass |
+| 3 | Sign-up that closes, sign in, sign out, current user, reset command | The account tests pass |
 | 4 | Categories | The category and privacy tests pass |
 | 5 | Transactions | The transaction and privacy tests pass |
 | 6 | Profile, photo, password, delete account | The remaining account tests pass |
-| 7 | Settings | Settings follow the user to another device |
-| 8 | Forgot password, with its two screens in the app | A reset email works from start to end |
-| 9 | Hosting, HTTPS, backups, monitoring | The live app works |
+| 7 | Settings | Settings are the same on the phone and the computer |
+| 8 | Connect the app | The app's e2e tests pass with the real API |
+| 9 | Everyday setup on home Wi-Fi: own database, automatic start, daily backup, update command | The phone opens it, and a backup can be restored |
+| 10 | Optional: private access away from home, such as Tailscale, with HTTPS | The phone opens it without Wi-Fi |
 
 For step 2, `src/services/mock/seed.ts` has the demo records. With those, the dashboard must show a
 balance of $7,166.65 (income $11,845.00, expenses $4,678.35). That is a quick check that money is
@@ -435,25 +457,24 @@ Only the services change. `src/services/index.ts` swaps the two mocks for API cl
 Changes needed in the app:
 
 - A small request helper that sends cookies and the CSRF header, unwraps `data`, retries once after
-  419, and turns 404, 422 and 429 into a `ServiceError`, whose message the app already shows.
+  419, and turns 403, 404, 422 and 429 into a `ServiceError`, whose message the app already shows.
 - A 401 after sign-in clears the data and opens the sign-in page.
 - `phone` and `avatarUrl` arrive as `null`, where the app's `User` type expects them to be missing.
 - The photo is a data URL today. Turn it into a file before uploading.
 - Settings and the theme are saved only on the device today. Add a settings service, and keep the
   device copy so the page never flashes in the wrong theme.
 - Limit new passwords to 72 bytes, as the contract does.
+- "Forgot password" explains the reset command, and sign-up shows when it is closed.
 
 ## 14. Open decisions
 
-The contract follows the app as it is today. These questions are for the product owner. Steps 1 to 7
-can start without the answers.
+None of these block a step.
 
 | Question | Suggestion |
 | --- | --- |
-| Must a new email address be confirmed? | Yes, before launch. A typo would otherwise lock someone out |
-| Ask for the password before deleting the account or changing the email? | Yes. It protects an unattended computer. Both screens need a password field |
-| Save when someone accepted the Terms? | Yes. Add `terms_accepted_at`, once the Terms exist |
-| Google sign-in | After launch, with Laravel Socialite |
-| When do reminders and summaries go out, and in which time zone? | Save the user's time zone at sign-up. Daily at 20:00, weekly on Monday morning |
-| Should weekly emails be on by default? | Consider off. The design has them on, but people may not expect them |
+| Ask for the password before deleting the account or changing the email? | Yes. It protects an unattended phone or computer. Both screens need a password field |
+| What should the reminder and summary settings do? | Sending needs an email service and a time zone. Until then, hide them or say they do nothing yet |
 | Which languages? | English only for now. Khmer would also need translated server messages |
+
+**If other people ever get accounts**, first add email confirmation, password reset by email, saved
+acceptance of the Terms, real Terms and Privacy pages, HTTPS, and open sign-up again.

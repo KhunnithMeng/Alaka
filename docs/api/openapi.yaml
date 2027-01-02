@@ -21,8 +21,8 @@ info:
 servers:
   - url: http://localhost:8000
     description: Local development
-  - url: https://api.example.com
-    description: Production (replace with the real address)
+  - url: http://192.168.1.50:8080
+    description: Everyday use on home Wi-Fi (replace with the real address)
 
 security:
   - session: []
@@ -54,6 +54,8 @@ paths:
       description: |
         Creates the user, the 10 default categories and the default settings in one database
         transaction, then starts a session.
+
+        Works only while there is no account yet. After that it always answers 403.
       security: []
       requestBody:
         required: true
@@ -63,15 +65,14 @@ paths:
             example: { name: Sok Dara, email: dara@example.com, password: correct-horse }
       responses:
         '201': { $ref: '#/components/responses/User' }
-        '419': { $ref: '#/components/responses/CsrfExpired' }
-        '422':
-          description: Invalid input, or the email is already used.
+        '403':
+          description: There is an account already.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ValidationError' }
-              example:
-                message: An account with this email already exists.
-                errors: { email: [An account with this email already exists.] }
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { message: Sign-up is closed. }
+        '419': { $ref: '#/components/responses/CsrfExpired' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/auth/login:
@@ -112,65 +113,6 @@ paths:
         '204': { description: Signed out. }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '419': { $ref: '#/components/responses/CsrfExpired' }
-
-  /api/auth/forgot-password:
-    post:
-      tags: [Sign-in]
-      operationId: requestPasswordReset
-      summary: Email a password reset link
-      description: |
-        Always answers 204, also when no account has the email. The screens for this are not
-        built in the app yet.
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [email]
-              properties:
-                email: { $ref: '#/components/schemas/Email' }
-            example: { email: dara@example.com }
-      responses:
-        '204': { description: The link is sent if the account exists. }
-        '419': { $ref: '#/components/responses/CsrfExpired' }
-        '422': { $ref: '#/components/responses/ValidationFailed' }
-        '429': { $ref: '#/components/responses/TooManyRequests' }
-
-  /api/auth/reset-password:
-    post:
-      tags: [Sign-in]
-      operationId: resetPassword
-      summary: Choose a new password with a reset link
-      description: |
-        The token works once and expires after 60 minutes. Ends every session of the user, who
-        then signs in with the new password. The screens for this are not built in the app yet.
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [token, email, password]
-              properties:
-                token: { type: string, description: From the link in the email }
-                email: { $ref: '#/components/schemas/Email' }
-                password: { $ref: '#/components/schemas/NewPassword' }
-            example: { token: 3f9c2a, email: dara@example.com, password: new-long-password }
-      responses:
-        '204': { description: The password is changed. }
-        '419': { $ref: '#/components/responses/CsrfExpired' }
-        '422':
-          description: Invalid input, or the link is invalid or expired.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ValidationError' }
-              example:
-                message: This reset link is no longer valid.
-                errors: { token: [This reset link is no longer valid.] }
-        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/user:
     get:
@@ -458,7 +400,7 @@ components:
     session:
       type: apiKey
       in: cookie
-      name: laravel_session
+      name: alaka-session
       description: The session cookie. Its name follows `SESSION_COOKIE` in Laravel.
 
   parameters:
