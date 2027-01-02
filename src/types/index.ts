@@ -37,6 +37,8 @@ export interface Settings {
   dailyReminder: boolean
   weeklySummary: boolean
   securityAlerts: boolean
+  /** Money from before the first record. Negative for a debt. */
+  startingBalanceCents: number
 }
 
 export interface User {

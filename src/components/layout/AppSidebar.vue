@@ -3,9 +3,12 @@ import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
 import BrandLogo from '@/components/ui/BrandLogo.vue'
+import FormDrawer from '@/components/ui/FormDrawer.vue'
 import IconButton from '@/components/ui/IconButton.vue'
+import { useSettings } from '@/composables/useSettings'
 import { accountNav, primaryNav, type NavCount } from '@/config/navigation'
 import { useFinanceStore } from '@/stores/finance'
+import BalanceForm from './BalanceForm.vue'
 import BalancePanel from './BalancePanel.vue'
 import SidebarLink from './SidebarLink.vue'
 
@@ -15,6 +18,14 @@ defineProps<{ collapsed: boolean }>()
 const route = useRoute()
 const finance = useFinanceStore()
 const { categories, transactionsByKind, status, incomeCents, expenseCents } = storeToRefs(finance)
+
+const settings = useSettings()
+const totals = computed(() => ({
+  startingCents: settings.startingBalanceCents,
+  incomeCents: incomeCents.value,
+  expenseCents: expenseCents.value,
+}))
+const isBalanceOpen = ref(false)
 
 const isMenuOpen = ref(false)
 watch(
@@ -71,15 +82,15 @@ const counts = computed<Partial<Record<NavCount, number>>>(() =>
       <div class="mt-auto max-sm:mx-auto max-sm:w-full max-sm:max-w-110" aria-live="polite">
         <template v-if="status === 'ready'">
           <BalancePanel
+            v-bind="totals"
             :class="collapsed ? 'sm:hidden' : 'sm:max-lg:hidden'"
-            :income-cents="incomeCents"
-            :expense-cents="expenseCents"
+            @edit="isBalanceOpen = true"
           />
           <BalancePanel
+            v-bind="totals"
             compact
             :class="collapsed ? 'max-sm:hidden' : 'max-sm:hidden lg:hidden'"
-            :income-cents="incomeCents"
-            :expense-cents="expenseCents"
+            @edit="isBalanceOpen = true"
           />
         </template>
         <div v-else-if="status === 'error'" class="text-center text-xs">
@@ -93,5 +104,19 @@ const counts = computed<Partial<Record<NavCount, number>>>(() =>
         </div>
       </div>
     </div>
+
+    <FormDrawer
+      v-model:open="isBalanceOpen"
+      centered
+      icon="wallet"
+      title="Total balance"
+      description="Enter the money you have now."
+    >
+      <BalanceForm
+        :records-cents="incomeCents - expenseCents"
+        @cancel="isBalanceOpen = false"
+        @saved="isBalanceOpen = false"
+      />
+    </FormDrawer>
   </aside>
 </template>

@@ -16,6 +16,8 @@ it('keeps only valid saved settings', () => {
     currency: 'KHR',
   })
   expect(parseSettings('broken').weeklySummary).toBe(true)
+  expect(parseSettings({ startingBalanceCents: -5000 }).startingBalanceCents).toBe(-5000)
+  expect(parseSettings({ startingBalanceCents: '5000' }).startingBalanceCents).toBe(0)
 })
 
 describe('riel', () => {

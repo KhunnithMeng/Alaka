@@ -6,7 +6,10 @@ import { useToast } from './useToast'
 
 const STORAGE_KEY = 'alaka-settings'
 
-const choices: { [Key in keyof Settings]: readonly Settings[Key][] } = {
+/** Settings with a few fixed values, shown on the settings page */
+type Choices = Omit<Settings, 'startingBalanceCents'>
+
+const choices: { [Key in keyof Choices]: readonly Choices[Key][] } = {
   currency: ['USD', 'KHR'],
   dateFormat: ['medium', 'slash', 'iso'],
   weekStart: ['monday', 'sunday'],
@@ -20,12 +23,14 @@ const choices: { [Key in keyof Settings]: readonly Settings[Key][] } = {
 /** Keeps the valid parts of saved settings. The first choice is the default. */
 export function parseSettings(saved: unknown) {
   const source = (saved && typeof saved === 'object' ? saved : {}) as Record<string, unknown>
-  return Object.fromEntries(
+  const chosen = Object.fromEntries(
     Object.entries(choices).map(([key, values]) => {
       const known: readonly unknown[] = values
       return [key, known.includes(source[key]) ? source[key] : known[0]]
     }),
-  ) as unknown as Settings
+  ) as unknown as Choices
+  const cents = source.startingBalanceCents
+  return { ...chosen, startingBalanceCents: Number.isSafeInteger(cents) ? (cents as number) : 0 }
 }
 
 /** What the server has */
@@ -35,7 +40,7 @@ let pending: Partial<Settings> = {}
 let isSaving = false
 
 /** What the app shows: changes count at once, before the server has answered */
-const settings = reactive({ ...saved })
+const settings = reactive<Settings>({ ...saved })
 const show = () => Object.assign(settings, saved, pending)
 
 /** Call once at startup, before mounting. Starts with the copy on this device, so nothing flashes. */
@@ -57,6 +62,20 @@ export async function loadSettings() {
 /** Goes back to the defaults, so nobody gets the settings of the person before. */
 export function resetSettings() {
   saved = parseSettings(null)
+  show()
+}
+
+/** Keeps the look of the app after signing out, but leaves no amount on this device. */
+export function forgetBalance() {
+  saved.startingBalanceCents = 0
+  show()
+  writeJson(localStorage, STORAGE_KEY, settings)
+}
+
+/** For a form: changes only after the server has saved it, and rejects when that fails. */
+export async function saveStartingBalance(startingBalanceCents: number) {
+  await settingsService.updateSettings({ startingBalanceCents })
+  saved.startingBalanceCents = startingBalanceCents
   show()
 }
 
@@ -94,9 +113,9 @@ export const useSettings = (): Readonly<Settings> => settings
 
 /** The same settings for a form: setting a value also saves it. */
 export function useEditableSettings() {
-  const fields = (Object.keys(choices) as (keyof Settings)[]).map((key) => [
+  const fields = (Object.keys(choices) as (keyof Choices)[]).map((key) => [
     key,
     computed({ get: () => settings[key], set: (value) => void change({ [key]: value }) }),
   ])
-  return reactive(Object.fromEntries(fields)) as Settings
+  return reactive(Object.fromEntries(fields)) as Choices
 }

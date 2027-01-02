@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { loadSettings, resetSettings } from '@/composables/useSettings'
+import { forgetBalance, loadSettings, resetSettings } from '@/composables/useSettings'
 import { authService } from '@/services'
 import type { PasswordChange, ProfileInput, SignInPayload, SignUpPayload, User } from '@/types'
 import { useFinanceStore } from './finance'
@@ -18,6 +18,7 @@ export const useAuthStore = defineStore('auth', () => {
         user.value = saved
         // Not awaited, because this device has a copy. If this fails, that copy stays.
         if (saved) loadSettings().catch(() => undefined)
+        else forgetBalance()
       })
       .catch(() => void (restoring = undefined)) // Treated as signed out for now
     return restoring
@@ -41,6 +42,7 @@ export const useAuthStore = defineStore('auth', () => {
   function clear() {
     user.value = null
     useFinanceStore().clear()
+    forgetBalance()
   }
 
   async function signOut() {

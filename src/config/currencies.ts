@@ -11,18 +11,20 @@ export const RIEL_STEP = 50
 
 export const currencies: Record<
   Currency,
-  { label: string; symbol: string; placeholder: string; amountError: string }
+  { label: string; symbol: string; placeholder: string; amountError: string; balanceError: string }
 > = {
   USD: {
     label: 'USD ($)',
     symbol: '$',
     placeholder: '0.00',
     amountError: 'Enter an amount above zero, such as 12.50.',
+    balanceError: 'Enter an amount, such as 1,250.00 or -50.00.',
   },
   KHR: {
     label: 'KHR (៛)',
     symbol: '៛',
     placeholder: '0',
     amountError: `Enter an amount in steps of ${RIEL_STEP} riel, such as 10,000.`,
+    balanceError: `Enter an amount in steps of ${RIEL_STEP} riel, such as 10,000 or -10,000.`,
   },
 }
