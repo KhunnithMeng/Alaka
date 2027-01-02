@@ -20,8 +20,9 @@ const finance = useFinanceStore()
 const { categories, transactionsByKind, status, incomeCents, expenseCents } = storeToRefs(finance)
 
 const settings = useSettings()
+const recordsCents = computed(() => incomeCents.value - expenseCents.value)
 const totals = computed(() => ({
-  startingCents: settings.startingBalanceCents,
+  balanceCents: settings.startingBalanceCents + recordsCents.value,
   incomeCents: incomeCents.value,
   expenseCents: expenseCents.value,
 }))
@@ -110,10 +111,10 @@ const counts = computed<Partial<Record<NavCount, number>>>(() =>
       centered
       icon="wallet"
       title="Total balance"
-      description="Enter the money you have now."
+      description="New records change it from here."
     >
       <BalanceForm
-        :records-cents="incomeCents - expenseCents"
+        :records-cents="recordsCents"
         @cancel="isBalanceOpen = false"
         @saved="isBalanceOpen = false"
       />
