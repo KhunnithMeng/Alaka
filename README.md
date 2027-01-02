@@ -7,7 +7,7 @@ must be running. Start it there with `./vendor/bin/sail up -d`, then run `npm ru
 http://localhost:5173. The development server passes `/api` on to http://127.0.0.1:8000, or to the
 address in the `API_URL` environment variable.
 
-The profile page shows the account, but cannot change it yet. Settings are saved in the browser.
+Settings are still saved in the browser.
 
 ## Structure
 

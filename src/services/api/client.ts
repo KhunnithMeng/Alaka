@@ -63,6 +63,8 @@ export async function request<T = void>(method: Method, path: string, body?: obj
   async function attempt() {
     const headers: Record<string, string> = { Accept: 'application/json' }
     if (method !== 'GET') headers['X-XSRF-TOKEN'] = csrfToken() ?? (await refreshCsrfToken())
+    // The browser sets the type of a form itself, because it includes a separator
+    if (body instanceof FormData) return send(`/api${path}`, { method, headers, body })
     if (body) headers['Content-Type'] = 'application/json'
     return send(`/api${path}`, { method, headers, body: body && JSON.stringify(body) })
   }

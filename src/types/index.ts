@@ -51,6 +51,8 @@ export interface ProfileInput {
   name: string
   email: string
   phone: string
+  /** Only needed when the email changes */
+  currentPassword?: string
 }
 
 export interface PasswordChange {

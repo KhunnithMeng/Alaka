@@ -438,8 +438,7 @@ handled correctly.
 
 ## 13. Connecting the app
 
-The services call the API. Accounts, categories and transactions are connected. The profile changes
-and settings are not yet:
+The services call the API. Everything is connected except the settings:
 
 | App method | Request |
 | --- | --- |
@@ -466,7 +465,7 @@ Changes needed in the app:
   419, and turns 404, 422 and 429 into a `ServiceError`, whose message the app already shows.
 - A 401 after sign-in clears the data and opens the sign-in page.
 - `phone` and `avatarUrl` arrive as `null`, where the app's `User` type expects them to be missing.
-- The photo is a data URL today. Turn it into a file before uploading.
+- The photo is made smaller in the browser, then sent as a file.
 - Settings and the theme are saved only on the device today. Add a settings service, and keep the
   device copy so the page never flashes in the wrong theme.
 - Ask for the current password when deleting the account or changing the email.

@@ -22,9 +22,11 @@ function whenSignedOut<T>(value: T) {
   }
 }
 
-// The API has these, but the profile page does not ask for the password yet
-async function notConnected(): Promise<never> {
-  throw new ServiceError('Changing your profile is not connected to the server yet.')
+function savePhoto(photo: Blob | null) {
+  if (!photo) return request<ApiUser>('DELETE', '/user/photo')
+  const form = new FormData()
+  form.append('photo', photo, 'photo.jpg')
+  return request<ApiUser>('POST', '/user/photo', form)
 }
 
 export const apiAuthService: AuthService = {
@@ -32,8 +34,8 @@ export const apiAuthService: AuthService = {
   signIn: (payload) => request<ApiUser>('POST', '/auth/login', payload).then(toUser),
   signUp: (payload) => request<ApiUser>('POST', '/auth/register', payload).then(toUser),
   signOut: () => request('POST', '/auth/logout').catch(whenSignedOut(undefined)),
-  updateProfile: notConnected,
-  updatePhoto: notConnected,
-  changePassword: notConnected,
-  deleteAccount: notConnected,
+  updateProfile: (input) => request<ApiUser>('PUT', '/user', input).then(toUser),
+  updatePhoto: (photo) => savePhoto(photo).then(toUser),
+  changePassword: (change) => request('PUT', '/user/password', change),
+  deleteAccount: (currentPassword) => request('DELETE', '/user', { currentPassword }),
 }

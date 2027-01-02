@@ -1,6 +1,6 @@
 /**
  * Crops an image to a centered square and shrinks it, so a large photo stays quick to send
- * and store. Returns a JPEG data URL. Rejects when the browser cannot read the file.
+ * and store. Returns a JPEG. Rejects when the browser cannot read the file.
  */
 export async function toSquareImage(file: Blob, size = 256) {
   const image = await createImageBitmap(file)
@@ -18,7 +18,13 @@ export async function toSquareImage(file: Blob, size = 256) {
     const left = (image.width - side) / 2
     const top = (image.height - side) / 2
     context.drawImage(image, left, top, side, side, 0, 0, size, size)
-    return canvas.toDataURL('image/jpeg', 0.85)
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error('The image could not be saved'))),
+        'image/jpeg',
+        0.85,
+      ),
+    )
   } finally {
     image.close()
   }
