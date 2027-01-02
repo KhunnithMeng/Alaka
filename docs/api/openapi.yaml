@@ -127,6 +127,7 @@ paths:
       tags: [Profile]
       operationId: updateProfile
       summary: Update the name, email and phone
+      description: A new email also needs `currentPassword`. Another case of the same email does not.
       requestBody:
         required: true
         content:
@@ -138,24 +139,41 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '419': { $ref: '#/components/responses/CsrfExpired' }
         '422':
-          description: Invalid input, or another account uses the email.
+          description: Invalid input, another account uses the email, or the password is wrong.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ValidationError' }
               example:
                 message: An account with this email already exists.
                 errors: { email: [An account with this email already exists.] }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
     delete:
       tags: [Profile]
       operationId: deleteAccount
       summary: Delete the account and everything in it
       description: |
         Permanently deletes the user, transactions, categories, settings, photo and sessions.
-        The app asks the user to confirm first.
+        The app asks the user to confirm first. The body is `currentPassword`, which some tools do
+        not show for a DELETE request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CurrentPassword' }
+            example: { currentPassword: correct-horse }
       responses:
         '204': { description: Deleted and signed out. }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '419': { $ref: '#/components/responses/CsrfExpired' }
+        '422':
+          description: The current password is missing or wrong.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+              example:
+                message: Your current password is incorrect.
+                errors: { currentPassword: [Your current password is incorrect.] }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/user/photo:
     post:
@@ -176,7 +194,7 @@ paths:
                 photo:
                   type: string
                   format: binary
-                  description: JPEG, PNG or WebP, up to 2 MB
+                  description: JPEG, PNG or WebP, up to 2 MB and 4096 by 4096 pixels
       responses:
         '200': { $ref: '#/components/responses/User' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
@@ -476,6 +494,16 @@ components:
           description: |
             Empty or null clears it. Otherwise digits, spaces, `( ) . -` and an optional leading
             `+`, with 6 to 15 digits.
+        currentPassword:
+          type: string
+          format: password
+          description: Needed only when the email changes.
+
+    CurrentPassword:
+      type: object
+      required: [currentPassword]
+      properties:
+        currentPassword: { type: string, format: password }
 
     PasswordChange:
       type: object
