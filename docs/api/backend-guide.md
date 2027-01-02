@@ -351,6 +351,14 @@ SANCTUM_STATEFUL_DOMAINS=localhost:5173
 SESSION_DRIVER=database
 ```
 
+Everyday use is in the `home` folder of `alaka-backend`. One container serves the built app and the
+API on `http://localhost:8080`, next to its own MySQL:
+
+- `SESSION_COOKIE` has another name than in developing. Browsers share cookies between ports, so
+  signing in to one setup would otherwise sign you out of the other.
+- `STORAGE_URL=/storage` gives photos an address without a host, so they also open on phones.
+- The records are in external Docker volumes, which `docker compose down -v` does not delete.
+
 Turn on `$middleware->statefulApi()` in `bootstrap/app.php`. In `config/cors.php`, set
 `supports_credentials` to `true` and include `sanctum/csrf-cookie` in `paths`.
 

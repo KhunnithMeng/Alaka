@@ -459,9 +459,11 @@ components:
         phone: { type: string, maxLength: 30, nullable: true, description: Null when not set. }
         avatarUrl:
           type: string
-          format: uri
+          format: uri-reference
           nullable: true
-          description: Full address of the photo, or null. It changes with every upload.
+          description: |
+            Address of the photo, or null. It changes with every upload. In everyday use it starts with
+            `/storage`, so it works on every address the app is opened on.
 
     SignUpInput:
       type: object
